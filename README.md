@@ -317,7 +317,7 @@ cd ~/.pi/agent/pi-herdr-subagents-lite/profiles && cp examples/worker.md worker.
 cp config/AGENTS.md ~/.pi/agent/AGENTS.md
 ```
 
-内容是中文编程规范：回复与文档、决策优先级、改动边界与验证、需授权才能做、工具。细则看 `config/AGENTS.md`，本节不重复。不要就跳过。只给单个项目写指令时，把 `AGENTS.md` 放在项目根，pi 从工作目录向上逐级读。
+内容是中文编程规范：需授权才能做、改动边界、工具、决策顺序、回复与文档。细则看 `config/AGENTS.md`，本节不重复。不要就跳过。只给单个项目写指令时，把 `AGENTS.md` 放在项目根，pi 从工作目录向上逐级读。
 
 ### 4.2 skill
 
@@ -326,21 +326,24 @@ cp config/AGENTS.md ~/.pi/agent/AGENTS.md
 ```bash
 mkdir -p ~/.pi/agent/skills
 cp -r skills/plan ~/.pi/agent/skills/
-cp -r skills/_shared ~/.pi/agent/skills/   # 共用规则，plan 等 skill 读
+cp -r skills/rules-* ~/.pi/agent/skills/   # 规则 skill，其他 skill 会引用
 ```
 
-`_shared/` 没有 `SKILL.md`，不是 skill。里面放共用规则：`docs-rules.md` 管文档归属，`design-rules.md` 管架构与设计。`plan`、`coding`、`audit` 都读，漏复制就读不到。
+`rules-design`、`rules-project-docs`、`rules-qa` 分别放架构、文档归属与 QA 规则。`plan`、`coding`、`audit` 等 skill 用 `skill://<name>` 指向它们，漏复制就缺这部分规则。
 
 `mineru-ocr` 还要 API token：优先读环境变量 `MINERU_API_TOKEN`，未设置时读 `~/.pi/agent/skills/mineru-ocr/token.txt`。token 在 mineru.net 申请。
 
 | 分类 | skill | 触发 | 用途 |
 |------|-------|------|------|
-| 开发流程 | `plan` | 手动 | 前置规划：澄清、ADR、架构与测试边界、规格与验收、任务拆解 |
-| 开发流程 | `research` | 手动 | 找一手外部事实、比较选型，写 `docs/research/` |
-| 开发流程 | `coding` | 手动 | 领 todo，垂直切片 TDD，收尾前跑 QA |
-| 开发流程 | `debug` | 手动 | 难 Bug：复现、二分隔离、根因修复与回归测试 |
+| 开发流程 | `plan` | 模型 | 前置规划：澄清、ADR、架构与测试边界、规格与验收、任务拆解 |
+| 开发流程 | `research` | 模型 | 找一手外部事实、比较选型，写 `docs/research/` |
+| 开发流程 | `coding` | 模型 | 领 todo，垂直切片 TDD，收尾前跑 QA |
+| 开发流程 | `debug` | 模型 | 难 Bug：复现、二分隔离、根因修复与回归测试 |
 | 开发流程 | `benchmark` | 手动 | 核验基准测试与性能数字：瓶颈、物理上限、复现性 |
-| 开发流程 | `audit` | 手动 | 独立验收或对抗审查 diff：实跑判 AC、证明安全前提 |
+| 开发流程 | `audit` | 模型 | 独立验收或对抗审查 diff：实跑判 AC、证明安全前提 |
+| 规则 | `rules-design` | 模型 | 架构与设计：垂直切片、深模块、函数核心与命令外壳、并发隔离 |
+| 规则 | `rules-project-docs` | 模型 | 项目文档归属：`docs/` 目录分工，同一事实只存一处 |
+| 规则 | `rules-qa` | 模型 | 项目 QA 命令：Python 与 Node 的检查项 |
 | 文档写作 | `docs-maintain` | 手动 | 巡检文档、根 README 与代码注释 |
 | 文档写作 | `docs-article` | 手动 | 写长文：先散收素材，再逐段成形 |
 | 文档写作 | `docs-pr` | 手动 | PR 描述：Summary / Evidence / Merge Danger |

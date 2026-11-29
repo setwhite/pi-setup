@@ -1,16 +1,15 @@
 ---
 name: research
-disable-model-invocation: true
-description: 收集一手外部事实、对比选型或核实第三方库行为，沉淀至 docs/research/。
+description: 独立技术调研。当用户要求技术选型、对比外部方案、调研开源实现或核实第三方库行为时使用。
 ---
 
 # 技术调研
 
 只在选型未定或结论依赖外部事实时运行，结果写入 `docs/research/`。
 
-- Discovery First：问题模糊先搜 1 到 2 轮收敛成一句话，再按子代理隔离方式调研。
-- Primary Sources：官方文档、源码、标准规范与实测 API 响应优先，每条结论附链接或 `路径:行号`。
-- Community Experience：真实踩坑查 Reddit、`linux.do`（带域名）和 Hacker News（见 `references/hackernews.md`）；二手博客只作线索；选开源项目查维护活跃度与高频 Issue。
+- 派发：主会话派子代理隔离调研（已是子代理则直接执行）；task 传入本 SKILL.md 绝对路径、调研问题、必要项目背景与输出路径 `docs/research/<文件名>.md`，要求正文落盘，只回路径与 3 行内摘要
+- 一手信源：优先官方文档、源码、标准规范与实测 API 响应；每条结论附链接或 `路径:行号`
+- 社区经验：真实踩坑查 Reddit、`linux.do`（带域名）与 Hacker News（见 `references/hackernews.md`）；二手博客只作线索；选开源项目查维护活跃度与高频 Issue
 
 ```md
 ## 结论
@@ -19,5 +18,3 @@ description: 收集一手外部事实、对比选型或核实第三方库行为�
 
 ## 未决
 ```
-
-后续流程只引路径不抄正文；完成后按需提示运行 `/skill:plan`。
