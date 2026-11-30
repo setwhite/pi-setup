@@ -1,7 +1,8 @@
 onboarding = false
 
 [terminal]
-new_cwd = "follow"
+# 新 pane 用 herdr 进程的工作目录启动，不继承源 pane。
+new_cwd = "current"
 
 [theme]
 name = "one-dark"

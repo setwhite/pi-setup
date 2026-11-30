@@ -371,6 +371,8 @@ cp config/herdr/config.toml ~/AppData/Roaming/herdr/
 
 模板设了主题 one-dark、system 通知、关提示音，并把 yazi 与 lazygit 绑到 `alt+f`、`alt+g` 开 popup，加 `shift` 开 pane，不经过 `ctrl+b` 前缀。没装 yazi 或 lazygit 就删掉对应的 `[[keys.command]]` 块。
 
+`new_cwd = "current"` 让新 pane、tab、workspace 用 herdr 进程的工作目录启动，不继承源 pane。默认的 `follow` 继承源 pane 或 workspace，没有源就落在 `$HOME`。
+
 `host_cursor = "native"` 用原生光标，Windows 上中文输入法的候选框才定位得对；其他平台删掉这行。
 
 改完用 `herdr config check` 校验。
