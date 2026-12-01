@@ -1,0 +1,5 @@
+# 默认：文本文件按 LF 存储与检出，行为不依赖各机器的 core.autocrlf
+* text=auto eol=lf
+
+# 二进制文件不做换行转换与文本 diff
+*.wav binary
