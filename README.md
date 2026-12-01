@@ -2,7 +2,7 @@
 
 [pi](https://github.com/earendil-works/pi) 的安装与配置模板。仓库含全局设置、扩展包配置、AGENTS.md、可选 skill，以及 herdr、yazi、lazygit 的配置。
 
-顺序不能颠倒：先放好 `settings.json`，再装 pi。pi 首次启动时按 `settings.json` 的 `packages` 字段自动安装扩展包。
+顺序不能颠倒：先放好 `settings.json`，再装 pi。pi 首次启动时读 `settings.json` 的 `packages` 字段，按它自动安装扩展包。
 
 ## 1. 前置条件
 
@@ -10,7 +10,7 @@
 
 Windows 还要 Git Bash 或 WSL。pi 在原生 Windows 上用 Git Bash 跑 `bash` 工具与 `!` 命令。想改用原生 `powershell` 工具，见 pi 文档的 `docs/windows.md`。
 
-pi 找 bash 的顺序：`settings.json` 的 `shellPath` → `%ProgramFiles%\Git\bin\bash.exe` → `%ProgramFiles(x86)%\Git\bin\bash.exe` → PATH 上的 `bash.exe`。已装 Git 却报找不到 bash 时，先 `where bash` 看排在第一个的路径，再把 `C:\Program Files\Git\bin` 提到 PATH 最前，或者直接写死：
+pi 找 bash 的顺序：`settings.json` 的 `shellPath` → `%ProgramFiles%\Git\bin\bash.exe` → `%ProgramFiles(x86)%\Git\bin\bash.exe` → PATH 上的 `bash.exe`。装了 Git 却报找不到 bash，先跑 `where bash` 看排在第一个的路径。修法二选一：把 `C:\Program Files\Git\bin` 提到 PATH 最前，或在 `settings.json` 里写死：
 
 ```json
 "shellPath": "C:\\Program Files\\Git\\bin\\bash.exe"
@@ -26,7 +26,7 @@ git config --global core.symlinks true     # 认识符号链接
 
 老仓库要逐个补 `git config core.symlinks true`。
 
-批处理脚本要走 CRLF，否则 cmd 解析出错。写进全局 attributes：
+批处理脚本要存成 CRLF，否则 cmd 解析出错。写进全局 attributes：
 
 ```bash
 mkdir -p ~/.config/git
@@ -37,7 +37,7 @@ cat >> ~/.config/git/attributes <<'EOF'
 EOF
 ```
 
-要让 `ln -s` 建真符号链接，先开 Windows 开发者模式或以管理员运行。`winsymlinks` 必须是 `MSYS` 的第一项，放后面不生效：
+要让 `ln -s` 建真符号链接，先开 Windows 开发者模式，或以管理员身份运行。`winsymlinks` 必须是 `MSYS` 的第一项，放后面不生效：
 
 ```bash
 echo 'export MSYS="winsymlinks:nativestrict${MSYS:+,$MSYS}"' >> ~/.bashrc
@@ -79,13 +79,13 @@ Windows：
 powershell -c "irm https://pi.dev/install.ps1 | iex"
 ```
 
-npm（需 Node.js 22.19+）：
+npm：
 
 ```bash
 npm install -g --ignore-scripts @earendil-works/pi-coding-agent
 ```
 
-脚本安装固定依赖版本，npm 安装不固定。
+脚本装的是固定版本，npm 装的不固定。
 
 ### 2.4 首次启动
 
@@ -93,9 +93,9 @@ npm install -g --ignore-scripts @earendil-works/pi-coding-agent
 pi
 ```
 
-首次启动读设置，装 `packages` 里的扩展包，再引导登录。装失败的包打警告跳过，下次启动或 `/reload` 重试。要手动重装，`pi install` 后接 `packages` 里的字符串即可，例如 `pi install npm:pi-blackhole`。
+首次启动会读设置，装 `packages` 里的扩展包，然后引导登录。装失败的扩展包只打警告并跳过，下次启动或在 pi 里跑 `/reload` 会重试。要手动重装，`pi install` 后接 `packages` 里的字符串，例如 `pi install npm:pi-blackhole`。
 
-登录就是进 pi 输 `/login` 选 provider。也可以先导出 `ANTHROPIC_API_KEY`、`OPENAI_API_KEY`、`GEMINI_API_KEY` 这类的环境变量，pi 会自己认。
+登录：进 pi 输 `/login`，选 provider。也可以先导出 `ANTHROPIC_API_KEY`、`OPENAI_API_KEY`、`GEMINI_API_KEY` 这类环境变量，pi 会自己认。
 
 自动装的扩展包：
 
@@ -113,15 +113,15 @@ pi
 | [`pi-todo-lite`](https://www.npmjs.com/package/pi-todo-lite) | `todo` 任务表。显示在输入框上方 |
 | [`pi-ask-question-lite`](https://www.npmjs.com/package/pi-ask-question-lite) | `ask` 提问工具。一次问 1–4 题，每题 2–6 个选项，一键作答，`Esc` 整次中止。无运行时依赖 |
 
-不要的包删掉 `packages` 里那一行：不装音效删 `pi-jingle`，不装浏览器删 `pi-browser-use-lite` 与 `pi-copy-button`，不在 herdr 里跑删 `pi-herdr-subagents-lite`。
+不要的扩展包，删掉 `packages` 里那一行：不装音效就删 `pi-jingle`，不装浏览器就删 `pi-browser-use-lite` 与 `pi-copy-button`，不在 herdr 里跑就删 `pi-herdr-subagents-lite`。
 
-旧模板装过 `@ssk_dev/rpiv-ask-user-question-lean` 的机器先卸掉，两个提问工具会同时出现在工具清单：
+装过旧模板的机器要先卸掉 `@ssk_dev/rpiv-ask-user-question-lean`，否则两个提问工具会同时出现在工具清单：
 
 ```bash
 pi remove npm:@ssk_dev/rpiv-ask-user-question-lean
 ```
 
-装了独立的 `pi-observational-memory` 或 `pi-vcc` 也要先卸掉，与 `pi-blackhole` 冲突：
+装过独立的 `pi-observational-memory` 或 `pi-vcc` 也要先卸掉，它们与 `pi-blackhole` 冲突：
 
 ```bash
 pi remove npm:pi-observational-memory
@@ -131,7 +131,7 @@ pi remove npm:pi-observational-memory
 
 ### 3.1 settings.json
 
-模板全文如下。配置文件本身是严格 JSON，不能带注释，这里的注释只用来解释字段。
+模板全文如下。配置文件必须是严格 JSON，不能带注释。这里的注释只解释字段，自己抄的时候要删掉。
 
 ```jsonc
 {
@@ -252,7 +252,7 @@ pi remove npm:pi-observational-memory
 }
 ```
 
-字段没有合适的值就删掉，pi 用内置默认值。三个模型字段不填，首次启动会引导选择。
+某个字段没有合适的值就删掉，pi 用内置默认值。三个模型字段不填，首次启动会引导选择。
 
 字段全表与取值见 pi 文档：<https://pi.dev/docs>。
 
@@ -267,9 +267,9 @@ cp config/sounds/hey_listen_navi.wav ~/.pi/agent/sounds/
 
 ### 3.3 pi-blackhole
 
-配置文件在 `~/.pi/agent/pi-blackhole/pi-blackhole-config.json`。pi-blackhole 首次加载时按默认值生成，不用手工建。
+配置文件是 `~/.pi/agent/pi-blackhole/pi-blackhole-config.json`。pi-blackhole 首次加载时按默认值生成，不用手工建。
 
-日常调节用 `/blackhole settings`：压缩模式、阈值、记忆开关都在面板里，保存即生效。worker 模型不在面板里，只能改配置文件。
+日常调节用 `/blackhole settings`，压缩模式、阈值、记忆开关都在面板里，保存即生效。worker 模型不在面板里，只能改配置文件。
 
 ```bash
 mkdir -p ~/.pi/agent/pi-blackhole
@@ -287,15 +287,15 @@ cp config/pi-web-search-lite/config.json ~/.pi/agent/pi-web-search-lite/
 
 模板里的 API key 全换成占位符。字段含义见 [`pi-web-search-lite`](https://www.npmjs.com/package/pi-web-search-lite)。
 
-API key 在 exa.ai、jina.ai、tavily.com、firecrawl.dev、brave.com/search/api、perplexity.ai 申请。也可以用环境变量，形如 `EXA_API_KEY`，环境变量优先。
+API key 在 exa.ai、jina.ai、tavily.com、firecrawl.dev、brave.com/search/api、perplexity.ai 申请。也可以用环境变量，形如 `EXA_API_KEY`。环境变量优先。
 
-GitHub 链接默认交给 `gh`，先 `gh auth login`。不想走 gh 就把 `handlers.github.enabled` 设为 `false`。
+GitHub 链接默认交给 `gh`，先跑 `gh auth login`。不想走 gh，把 `handlers.github.enabled` 设为 `false`。
 
 ### 3.5 pi-herdr-subagents-lite
 
-把 subagent 放到 herdr pane 里跑，每个 subagent 是独立 pi 进程。需要本机装好 herdr，且 pi 本身在 herdr pane 内运行，否则调用报 `not_in_herdr`。测试过 herdr 0.9.5 与 pi 1.4.0。herdr 自身配置见 5.1。
+把 subagent 放到 herdr pane 里跑，每个 subagent 是一个独立 pi 进程。本机要先装好 herdr，pi 也要在 herdr pane 内运行，否则调用报 `not_in_herdr`。测试过 herdr 0.9.5 与 pi 1.4.0。herdr 自身配置见 5.1。
 
-安装时不能加 `-l`。`-l` 只写项目级设置，子进程换个工作区就读不到这个包：
+安装时不能加 `-l`。`-l` 只写项目级设置，子进程换个工作区就读不到这个扩展包：
 
 ```bash
 pi install npm:pi-herdr-subagents-lite
@@ -303,7 +303,7 @@ pi install npm:pi-herdr-subagents-lite
 
 配置文件在 `~/.pi/agent/pi-herdr-subagents-lite/config.json`，不建就用默认值。
 
-profile 放在 `~/.pi/agent/pi-herdr-subagents-lite/profiles/`，只读该目录下的 `*.md`。自带示例在 `examples/` 里，扩展每次加载都会重置 `examples/`，所以要把示例复制到上一层。新机器上 `examples/` 由扩展加载时生成，先启动一次 pi 或 `/reload`：
+profile 放在 `~/.pi/agent/pi-herdr-subagents-lite/profiles/`，扩展只读该目录下的 `*.md`。`examples/` 里是自带示例，扩展每次加载都会重置这个目录，要用就先复制到上一层。新机器上 `examples/` 在扩展加载时才生成，所以先启动一次 pi 或跑 `/reload`：
 
 ```bash
 cd ~/.pi/agent/pi-herdr-subagents-lite/profiles && cp examples/worker.md worker.md
@@ -317,11 +317,11 @@ cd ~/.pi/agent/pi-herdr-subagents-lite/profiles && cp examples/worker.md worker.
 cp config/AGENTS.md ~/.pi/agent/AGENTS.md
 ```
 
-内容是中文编程规范：需授权才能做、改动边界、工具、决策顺序、回复与文档。细则看 `config/AGENTS.md`，本节不重复。不要就跳过。只给单个项目写指令时，把 `AGENTS.md` 放在项目根，pi 从工作目录向上逐级读。
+内容是中文编程规范，分需授权才能做、改动边界、工具、决策顺序、回复与文档几节。细则看 `config/AGENTS.md`，本节不重复。不要就跳过这步。只给某个项目写指令时，把 `AGENTS.md` 放在项目根。pi 从工作目录向上逐级读。
 
 ### 4.2 skill
 
-每个 skill 是一个目录，目录里必须有 `SKILL.md`，可以带 `scripts/`、`references/`。复制需要的目录到 `~/.pi/agent/skills/`：
+每个 skill 是一个目录，目录里必须有 `SKILL.md`，可以再带 `scripts/`、`references/`。把要用的目录复制到 `~/.pi/agent/skills/`：
 
 ```bash
 mkdir -p ~/.pi/agent/skills
@@ -329,7 +329,7 @@ cp -r skills/plan ~/.pi/agent/skills/
 cp -r skills/rules-* ~/.pi/agent/skills/   # 规则 skill，其他 skill 会引用
 ```
 
-`rules-design`、`rules-project-docs`、`rules-qa` 分别放架构、文档归属与 QA 规则。`plan`、`coding`、`audit` 等 skill 用 `skill://<name>` 指向它们，漏复制就缺这部分规则。
+`rules-design`、`rules-project-docs`、`rules-qa` 分别放架构、文档归属与 QA 规则。`plan`、`coding`、`audit` 等 skill 用 `skill://<name>` 指向它们。漏复制这几个，那些 skill 就缺规则。
 
 `mineru-ocr` 还要 API token：优先读环境变量 `MINERU_API_TOKEN`，未设置时读 `~/.pi/agent/skills/mineru-ocr/token.txt`。token 在 mineru.net 申请。
 
@@ -354,13 +354,13 @@ cp -r skills/rules-* ~/.pi/agent/skills/   # 规则 skill，其他 skill 会引�
 | 元技能 | `create-skills` | 手动 | 创建或优化 skill 的向导 |
 | 元技能 | `correct` | 手动 | 把反复失误固化成架构、类型、lint 或测试约束 |
 
-触发方式：手动是 `SKILL.md` 写了 `disable-model-invocation: true`，只能显式调用；模型是对话中自动加载。
+触发方式对应表里的「触发」列。手动：`SKILL.md` 写了 `disable-model-invocation: true`，只能显式调用。模型：对话中自动加载。
 
 ### 4.3 用链接代替复制（可选）
 
-只在作者本机用，不是推荐做法。前面两节的复制方式更适合大多数人：本地和仓库各一份，互不影响。
+只在作者本机用，不是推荐做法。前面两节的复制方式更适合大多数人，本地和仓库各一份，互不影响。
 
-链接方式让真源目录成为唯一副本：本地 `~/.pi/agent/AGENTS.md` 与 `skills/` 都是指向真源的符号链接，改 skill 直接落进真源，`git status` 立刻能看到，不必手工同步两份。
+链接方式让真源目录成为唯一副本。本地 `~/.pi/agent/AGENTS.md` 与 `skills/` 都是指向真源的符号链接，改 skill 直接落进真源，`git status` 立刻能看到，不必手工同步两份。
 
 ```bash
 bash scripts/link-agent-resources.sh -n   # 先看会做什么
@@ -394,7 +394,7 @@ skill 的说明、token 与触发方式见 4.2。
 
 ## 5. 配套工具配置（可选）
 
-herdr、yazi、lazygit 的配置与 pi 无关，用哪个复制哪个。模板里的 `<your-editor>` 换成自己的编辑器路径，留着不换会在打开文件时报错。
+herdr、yazi、lazygit 的配置与 pi 无关，用哪个就复制哪个。模板里的 `<your-editor>` 换成自己的编辑器路径，不换会在打开文件时报错。
 
 ### 5.1 herdr
 
@@ -405,11 +405,11 @@ mkdir -p ~/AppData/Roaming/herdr            # macOS 与 Linux 换成 ~/.config/h
 cp config/herdr/config.toml ~/AppData/Roaming/herdr/
 ```
 
-模板设了主题 one-dark、system 通知、关提示音，并把 yazi 与 lazygit 绑到 `alt+f`、`alt+g` 开 popup，加 `shift` 开 pane，不经过 `ctrl+b` 前缀。没装 yazi 或 lazygit 就删掉对应的 `[[keys.command]]` 块。
+模板设了主题 one-dark 与 system 通知，关掉了提示音。yazi 与 lazygit 绑在 `alt+f`、`alt+g` 上开 popup，加 `shift` 直接开 pane，不用先按 `ctrl+b` 前缀。没装 yazi 或 lazygit，就删掉对应的 `[[keys.command]]` 块。
 
-`new_cwd = "current"` 让新 pane、tab、workspace 用 herdr 进程的工作目录启动，不继承源 pane。默认的 `follow` 继承源 pane 或 workspace，没有源就落在 `$HOME`。
+`new_cwd = "current"` 让新 pane、tab、workspace 从 herdr 进程的工作目录启动，不继承源 pane。默认值 `follow` 继承源 pane 或 workspace，没有源就落在 `$HOME`。
 
-`host_cursor = "native"` 用原生光标，Windows 上中文输入法的候选框才定位得对；其他平台删掉这行。
+`host_cursor = "native"` 用原生光标，Windows 上中文输入法的候选框才定位得对。其他平台删掉这行。
 
 改完用 `herdr config check` 校验。
 
@@ -430,11 +430,11 @@ cp config/yazi/*.toml ~/AppData/Roaming/yazi/config/
 cd ~/AppData/Roaming/yazi/config && ya pkg install
 ```
 
-加包用 `ya pkg add owner/name`，`name` 别带 `.yazi` 后缀，带了报 `must be in kebab-case`。
+加插件用 `ya pkg add owner/name`，`name` 别带 `.yazi` 后缀，带了报 `must be in kebab-case`。
 
-`*.md` 预览走 faster-piper 调 `glow`，两者都要在 PATH 上，faster-piper 还要求 Yazi 26.8.15+。Windows 上 faster-piper 经 POSIX shell 跑命令，需要 Git for Windows 的 `usr\bin` 在 PATH 里。不要 markdown 预览就删掉 `yazi.toml` 的 `[[plugin.prepend_previewers]]` 块与 `package.toml` 的 faster-piper 依赖。
+`*.md` 预览走 faster-piper，再由它调 `glow`。两者都要在 PATH 上，faster-piper 还要求 Yazi 26.8.15+。Windows 上 faster-piper 经 POSIX shell 跑命令，需要 Git for Windows 的 `usr\bin` 在 PATH 里。不要 markdown 预览，就删掉 `yazi.toml` 的 `[[plugin.prepend_previewers]]` 块与 `package.toml` 的 faster-piper 依赖。
 
-模板只改 windows 那条 opener，unix 那条仍走 `$EDITOR`。
+模板只改了 windows 那条 opener，unix 那条仍走 `$EDITOR`。
 
 ### 5.3 lazygit
 
@@ -447,7 +447,7 @@ cp config/lazygit/config.yml ~/AppData/Roaming/lazygit/
 
 模板改了圆角边框、侧栏宽度、diff 换行与时间格式，关了启动弹窗与退出确认，自动拉取间隔设为 90 秒。`nerdFontsVersion: "3"` 要求终端装 Nerd Font v3，没有就删掉这行。
 
-`os.editCommand` 换成自己的编辑器。`os.openCommand` 的 `explorer` 与 `os.copyToClipboardCommand` 的 `clip` 是 Windows 专用，其他平台删掉这两行。`editCommandTemplate` 带 `--wait`，只对 Zed、Code 这类阻塞到关闭才返回的编辑器成立。
+`os.editCommand` 换成自己的编辑器。`os.openCommand` 的 `explorer` 与 `os.copyToClipboardCommand` 的 `clip` 是 Windows 专用，其他平台删掉这两行。`editCommandTemplate` 带 `--wait`，只对 Zed、Code 这类关闭后才返回的编辑器成立。
 
 ## 6. 校验、升级、卸载
 
@@ -455,14 +455,14 @@ cp config/lazygit/config.yml ~/AppData/Roaming/lazygit/
 
 ```bash
 pi --version   # 有版本号
-pi list        # 列出 packages 里的包
+pi list        # 列出 packages 里的扩展包
 ```
 
 再进 pi 跑两条：
 
 ```
 !printf 'Bash is working\n'   # 能输出说明 bash 工具通了
-/reload                       # 重载配置，重试装失败的包
+/reload                       # 重载配置，重试装失败的扩展包
 ```
 
 日常维护：
@@ -479,13 +479,13 @@ pi remove <source>       # 卸载，同时清掉 settings.json 里的条目
 
 ## 7. 装完之后还要自己做
 
-下列事项脚本搞不定，装完逐条处理：
+下面这些事脚本搞不定，装完逐条处理：
 
 | 优先级 | 事项 | 位置 | 见 |
 |--------|------|------|----|
 | 必须 | 登录或填 API key，设默认模型 | `/login` 或环境变量；`~/.pi/agent/settings.json` | 2.4、3.1 |
 | 必须 | 搜索 API key | `~/.pi/agent/pi-web-search-lite/config.json` | 3.4 |
-| 必须 | MinerU API token（装了 `mineru-ocr` 才算） | `~/.pi/agent/skills/mineru-ocr/token.txt` | 4.2 |
+| 必须 | MinerU API token，装了 `mineru-ocr` 才需要 | `~/.pi/agent/skills/mineru-ocr/token.txt` | 4.2 |
 | 推荐 | pi-blackhole 阈值与 worker 模型 | `~/.pi/agent/pi-blackhole/pi-blackhole-config.json` | 3.3 |
 | 推荐 | 按模型设思考等级 | `~/.pi/agent/settings.json` 的 `modelThinkingLevels` 字段 | 3.1 |
 | 可选 | `shellPath` | `~/.pi/agent/settings.json` | 1 |
