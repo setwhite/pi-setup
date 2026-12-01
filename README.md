@@ -356,6 +356,42 @@ cp -r skills/rules-* ~/.pi/agent/skills/   # 规则 skill，其他 skill 会引�
 
 触发方式：手动是 `SKILL.md` 写了 `disable-model-invocation: true`，只能显式调用；模型是对话中自动加载。
 
+### 4.3 用链接代替复制（可选）
+
+只在作者本机用，不是推荐做法。前面两节的复制方式更适合大多数人：本地和仓库各一份，互不影响。
+
+链接方式让真源目录成为唯一副本：本地 `~/.pi/agent/AGENTS.md` 与 `skills/` 都是指向真源的符号链接，改 skill 直接落进真源，`git status` 立刻能看到，不必手工同步两份。
+
+```bash
+bash scripts/link-agent-resources.sh -n   # 先看会做什么
+bash scripts/link-agent-resources.sh      # 把 ~/.pi/agent 链接到本仓库
+```
+
+本地目录和真源都能换，不限于 pi 和本仓库：
+
+```bash
+bash scripts/link-agent-resources.sh \
+  -l /path/to/local-agent-dir \
+  -s /path/to/source-repo
+```
+
+Windows 原生 PowerShell 用同一目录下的 `.ps1`，参数同名：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\link-agent-resources.ps1 -DryRun
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\link-agent-resources.ps1 -Local D:\work\agent -Source D:\work\pi-setup
+```
+
+脚本约定真源里 `AGENTS.md` 在根目录或 `config/` 下，`skills/` 在根目录。被替换的实体文件与目录移到 `<local 同级>/<local 名字>.backup-<时间戳>/`。重复执行会跳过已建好的链接。
+
+注意：
+
+- Windows 先开开发者模式，否则建不出真符号链接，两种脚本都一样
+- pi 正在运行时 `skills` 被占用，替换会失败，先退出 pi
+- 移动或重命名真源目录后链接失效，重跑脚本即可
+
+skill 的说明、token 与触发方式见 4.2。
+
 ## 5. 配套工具配置（可选）
 
 herdr、yazi、lazygit 的配置与 pi 无关，用哪个复制哪个。模板里的 `<your-editor>` 换成自己的编辑器路径，留着不换会在打开文件时报错。
