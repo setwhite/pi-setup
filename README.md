@@ -345,6 +345,7 @@ cp -r skills/rules-* ~/.pi/agent/skills/   # 规则 skill，其他 skill 会引�
 | 规则 | `rules-project-docs` | 模型 | 项目文档归属：`docs/` 目录分工，同一事实只存一处 |
 | 规则 | `rules-qa` | 模型 | 项目 QA 命令：Python 与 Node 的检查项 |
 | 文档写作 | `docs-maintain` | 手动 | 巡检项目文档与代码注释 |
+| 文档写作 | `docs-readme` | 手动 | 按统一骨架写或重写 README，中英双语成对产出并校验结构 |
 | 文档写作 | `docs-article` | 手动 | 写长文：先散收素材，再逐段成形 |
 | 文档写作 | `docs-pr` | 手动 | PR 描述：Summary / Evidence / Merge Danger |
 | 文档写作 | `docs-commit` | 模型 | 写 Conventional Commits 提交信息 |
