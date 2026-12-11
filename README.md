@@ -1,158 +1,214 @@
 # pi-setup
 
-[pi](https://github.com/earendil-works/pi) 的安装与配置模板。仓库含全局设置、扩展包配置、AGENTS.md、可选 skill，以及 herdr、yazi、lazygit 的配置。
+Install and configuration template for pi: global settings, extension packages, AGENTS.md, and optional skills.
 
-顺序不能颠倒：先放好 `settings.json`，再装 pi。pi 首次启动时读 `settings.json` 的 `packages` 字段，按它自动安装扩展包。
+- [Install](#install)
+- [Quick start](#quick-start)
+- [Why](#why)
+- [Features](#features)
+- [Usage](#usage)
+- [Configuration](#configuration)
+- [Docs](#docs)
+- [Contributing](#contributing)
+- [License](#license)
 
-## 1. 前置条件
-
-需要 Node.js 22.19+、Git、bash。版本用 `node -v`、`git --version`、`bash --version` 检查。
-
-Windows 还要 Git Bash 或 WSL。pi 在原生 Windows 上用 Git Bash 跑 `bash` 工具与 `!` 命令。想改用原生 `powershell` 工具，见 pi 文档的 `docs/windows.md`。
-
-pi 找 bash 的顺序：`settings.json` 的 `shellPath` → `%ProgramFiles%\Git\bin\bash.exe` → `%ProgramFiles(x86)%\Git\bin\bash.exe` → PATH 上的 `bash.exe`。装了 Git 却报找不到 bash，先跑 `where bash` 看排在第一个的路径。修法二选一：把 `C:\Program Files\Git\bin` 提到 PATH 最前，或在 `settings.json` 里写死：
-
-```json
-"shellPath": "C:\\Program Files\\Git\\bin\\bash.exe"
+```console
+pi-setup/
+├── config/     pi settings, extension configs, herdr / yazi / lazygit configs
+├── scripts/    scripts that link ~/.pi/agent
+└── skills/     19 skills
 ```
 
-Windows 上顺手把 git 配好：
+## Install
 
-```bash
-git config --global core.autocrlf input    # 仓库统一存 LF
-git config --global core.quotepath false   # 中文文件名正常显示
-git config --global core.symlinks true     # 认识符号链接
-```
+Requires Node.js 22.19+, Git, and bash. Check with `node -v`, `git --version`, `bash --version`.
 
-老仓库要逐个补 `git config core.symlinks true`。
+Windows also needs Git Bash or WSL. pi runs the `bash` tool and `!` commands through Git Bash on native Windows. To use the native `powershell` tool instead, see `docs/windows.md` in the pi docs. For a bash that cannot be found or symlinks that will not be created, see [Windows](#windows).
 
-批处理脚本要存成 CRLF，否则 cmd 解析出错。写进全局 attributes：
-
-```bash
-mkdir -p ~/.config/git
-cat >> ~/.config/git/attributes <<'EOF'
-*.bat  text eol=crlf
-*.cmd  text eol=crlf
-*.ps1  text eol=crlf
-EOF
-```
-
-要让 `ln -s` 建真符号链接，先开 Windows 开发者模式，或以管理员身份运行。`winsymlinks` 必须是 `MSYS` 的第一项，放后面不生效：
-
-```bash
-echo 'export MSYS="winsymlinks:nativestrict${MSYS:+,$MSYS}"' >> ~/.bashrc
-```
-
-重开终端生效。
-
-## 2. 安装
-
-### 2.1 克隆仓库
-
-```bash
-git clone https://github.com/setwhite/pi-setup.git
-cd pi-setup
-```
-
-后文命令都在仓库根目录执行。
-
-### 2.2 放好全局设置
-
-```bash
-mkdir -p ~/.pi/agent
-cp config/settings.json ~/.pi/agent/settings.json
-```
-
-要提示音就再复制声音文件，见 3.2。
-
-### 2.3 安装 pi
-
-macOS 与 Linux：
+macOS and Linux:
 
 ```bash
 curl -fsSL https://pi.dev/install.sh | sh
 ```
 
-Windows：
+Windows:
 
 ```powershell
 powershell -c "irm https://pi.dev/install.ps1 | iex"
 ```
 
-npm：
+npm:
 
 ```bash
 npm install -g --ignore-scripts @earendil-works/pi-coding-agent
 ```
 
-脚本装的是固定版本，npm 装的不固定。
+The script installs a pinned version, npm does not. Verify:
 
-### 2.4 首次启动
+```console
+$ pi --version
+1.9.1
+```
+
+## Quick start
+
+Order matters: put `settings.json` in place before installing pi. On first launch pi reads the `packages` field in `settings.json` and installs those extensions.
 
 ```bash
+git clone https://github.com/setwhite/pi-setup.git
+cd pi-setup
+mkdir -p ~/.pi/agent
+cp config/settings.json ~/.pi/agent/settings.json
 pi
 ```
 
-首次启动会读设置，装 `packages` 里的扩展包，然后引导登录。装失败的扩展包只打警告并跳过，下次启动或在 pi 里跑 `/reload` 会重试。要手动重装，`pi install` 后接 `packages` 里的字符串，例如 `pi install npm:pi-blackhole`。
+Run the remaining commands from the repository root.
 
-登录：进 pi 输 `/login`，选 provider。也可以先导出 `ANTHROPIC_API_KEY`、`OPENAI_API_KEY`、`GEMINI_API_KEY` 这类环境变量，pi 会自己认。
+First launch reads the settings, installs the extensions, then walks you through login. Type `/login` inside pi and pick a provider, or export `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` and similar variables beforehand, which pi picks up on its own.
 
-自动装的扩展包：
+An extension that fails to install only prints a warning and is skipped. The next launch or `/reload` inside pi retries it. To install one by hand, pass the string from `packages` to `pi install`, for example `pi install npm:pi-blackhole`.
 
-| 扩展包 | 用途 |
-|--------|------|
-| [`pi-blackhole`](https://www.npmjs.com/package/pi-blackhole) | 压缩上下文。`/blackhole` 用算法生成摘要代替 `/compact`，不调 LLM。三个后台 worker 沉淀 observation 与 reflection，压缩后 `recall` 取回原文 |
-| [`pi-context-view`](https://www.npmjs.com/package/pi-context-view) | `/context usage` 看上下文占用，`/context injections` 看系统提示与各扩展注入了什么 |
-| [`pi-browser-use-lite`](https://www.npmjs.com/package/pi-browser-use-lite) | 经由配套浏览器扩展驱动你自己的 Chrome。用于网页测试与自动化 |
-| [`pi-copy-button`](https://www.npmjs.com/package/pi-copy-button) | 全屏记录里代码块与引用块右侧加 copy 按钮 |
-| [`pi-herdr-subagents-lite`](https://www.npmjs.com/package/pi-herdr-subagents-lite) | subagent 跑在 herdr pane 的独立 pi 进程里。`run` 启动，`send` 续跑，结果异步回传 |
-| [`pi-jingle`](https://www.npmjs.com/package/pi-jingle) | 任务完成放提示音 |
-| [`@narumitw/pi-btw`](https://www.npmjs.com/package/@narumitw/pi-btw) | `/btw` 临时侧问。默认不写入主会话 |
-| [`@narumitw/pi-usage`](https://www.npmjs.com/package/@narumitw/pi-usage) | `/usage` 看账号用量与 DeepSeek 余额，`/fast` 切 Codex Fast |
-| [`pi-web-search-lite`](https://www.npmjs.com/package/pi-web-search-lite) | `web_search` 与 `web_fetch`。GitHub 链接走 `gh`，Reddit 链接换成 redlib 域名 |
-| [`pi-todo-lite`](https://www.npmjs.com/package/pi-todo-lite) | `todo` 任务表。显示在输入框上方 |
-| [`pi-ask-question-lite`](https://www.npmjs.com/package/pi-ask-question-lite) | `ask` 提问工具。一次问 1–4 题，每题 2–6 个选项，一键作答，`Esc` 整次中止。无运行时依赖 |
+You are set up when the output looks like this. A missing line means that extension did not install; retry as described above. Each entry also prints its local install path, omitted here:
 
-不要的扩展包，删掉 `packages` 里那一行：不装音效就删 `pi-jingle`，不装浏览器就删 `pi-browser-use-lite` 与 `pi-copy-button`，不在 herdr 里跑就删 `pi-herdr-subagents-lite`。
+```console
+$ pi list
+User packages:
+  npm:pi-jingle
+  npm:@narumitw/pi-btw
+  npm:@narumitw/pi-usage
+  npm:pi-context-view
+  npm:pi-ask-question-lite
+  npm:pi-web-search-lite
+  npm:pi-todo-lite
+  npm:pi-herdr-subagents-lite
+  npm:pi-copy-button
+  npm:pi-browser-use-lite
+  npm:pi-blackhole
+```
 
-装过旧模板的机器要先卸掉 `@ssk_dev/rpiv-ask-user-question-lean`，否则两个提问工具会同时出现在工具清单：
+Then run two commands inside pi to confirm the toolchain works:
+
+```
+!printf 'Bash is working\n'   # output means the bash tool works
+/reload                       # reload config, retry failed extensions
+```
+
+Extensions installed automatically:
+
+| Extension | What it does |
+|-----------|--------------|
+| [`pi-blackhole`](https://www.npmjs.com/package/pi-blackhole) | Compacts context. `/blackhole` summarizes with an algorithm instead of `/compact`, without calling an LLM. Three background workers distill observations and reflections; `recall` retrieves the originals after compaction |
+| [`pi-context-view`](https://www.npmjs.com/package/pi-context-view) | `/context usage` shows context usage, `/context injections` shows the system prompt and what each extension injected |
+| [`pi-browser-use-lite`](https://www.npmjs.com/package/pi-browser-use-lite) | Drives your own Chrome through a companion browser extension. For web testing and automation |
+| [`pi-copy-button`](https://www.npmjs.com/package/pi-copy-button) | Adds a copy button to the right of code and quote blocks in the fullscreen transcript |
+| [`pi-herdr-subagents-lite`](https://www.npmjs.com/package/pi-herdr-subagents-lite) | Runs subagents in herdr panes as separate pi processes. `run` starts one, `send` continues it, results come back asynchronously |
+| [`pi-jingle`](https://www.npmjs.com/package/pi-jingle) | Plays a sound when a task finishes |
+| [`@narumitw/pi-btw`](https://www.npmjs.com/package/@narumitw/pi-btw) | `/btw` for a side question. Not written to the main session by default |
+| [`@narumitw/pi-usage`](https://www.npmjs.com/package/@narumitw/pi-usage) | `/usage` shows account usage and DeepSeek balance, `/fast` toggles Codex Fast |
+| [`pi-web-search-lite`](https://www.npmjs.com/package/pi-web-search-lite) | `web_search` and `web_fetch`. GitHub links go through `gh`, Reddit links are rewritten to a redlib domain |
+| [`pi-todo-lite`](https://www.npmjs.com/package/pi-todo-lite) | `todo` task list, displayed above the input box |
+| [`pi-ask-question-lite`](https://www.npmjs.com/package/pi-ask-question-lite) | `ask` tool. Asks 1–4 questions with 2–6 options each, one keypress to answer, `Esc` aborts the whole batch. No runtime dependencies |
+
+To drop an extension, delete its line from `packages`: no sound, remove `pi-jingle`; no browser, remove `pi-browser-use-lite` and `pi-copy-button`; not running inside herdr, remove `pi-herdr-subagents-lite`.
+
+Machines set up from an older template must remove `@ssk_dev/rpiv-ask-user-question-lean` first, otherwise both question tools show up in the tool list:
 
 ```bash
 pi remove npm:@ssk_dev/rpiv-ask-user-question-lean
 ```
 
-装过独立的 `pi-observational-memory` 或 `pi-vcc` 也要先卸掉，它们与 `pi-blackhole` 冲突：
+A standalone `pi-observational-memory` or `pi-vcc` must go too, both conflict with `pi-blackhole`:
 
 ```bash
 pi remove npm:pi-observational-memory
 ```
 
-## 3. 配置
+### Fill in after install
 
-### 3.1 settings.json
+Scripts cannot handle the following. Work through the list once installed:
 
-模板全文如下。配置文件必须是严格 JSON，不能带注释。这里的注释只解释字段，自己抄的时候要删掉。
+| Priority | Item | Location |
+|----------|------|----------|
+| Required | Log in or set API keys, pick a default model | `/login` or environment variables; `~/.pi/agent/settings.json` |
+| Required | Search API keys | `~/.pi/agent/pi-web-search-lite/config.json` |
+| Required | MinerU API token, only with `mineru-ocr` | `~/.pi/agent/skills/mineru-ocr/token.txt` |
+| Recommended | pi-blackhole thresholds and worker model | `~/.pi/agent/pi-blackhole/pi-blackhole-config.json` |
+| Recommended | Thinking level per model | `modelThinkingLevels` in `~/.pi/agent/settings.json` |
+| Optional | `shellPath` | `~/.pi/agent/settings.json` |
+| Optional | AGENTS.md | `~/.pi/agent/AGENTS.md` |
+| Optional | Completion sound | `sounds` in `~/.pi/agent/settings.json` |
+| Optional | herdr, yazi, lazygit configs, replace `<your-editor>` | `config/herdr/`, `config/yazi/`, `config/lazygit/` |
+
+## Why
+
+pi ships empty: you pick extensions one by one, look up every field on your own, and on Windows fix bash, symlinks and line endings before anything works.
+
+This template turns those hard-won fixes into copyable files: a working `settings.json`, a set of extensions that fit together, AGENTS.md with skills, and three terminal tool configs.
+
+Copy what you need, delete the sections you do not.
+
+## Features
+
+- `settings.json` annotated field by field: models, theme, codemode, compaction, notices
+- 11 extensions installed automatically, each described in the table
+- Windows gaps closed: bash lookup order, git line endings, real symlinks
+- AGENTS.md plus 19 skills covering planning, debugging, review and docs
+- herdr, yazi and lazygit configs with keybindings already bound
+- `scripts/link-agent-resources.sh` links `~/.pi/agent` to the real source, so edits apply immediately
+
+## Usage
+
+| Command | What it does |
+|---------|--------------|
+| `pi` | Start pi |
+| `pi --version` | Print the version |
+| `pi list` | List installed extensions |
+| `pi install <source>` | Install an extension, for example `pi install npm:pi-blackhole` |
+| `pi remove <source>` | Uninstall and drop the entry from `settings.json` |
+| `pi update --all` | Update pi and all extensions |
+| `pi update` | Update pi only |
+| `pi update --extensions` | Update extensions only |
+| `pi update --models` | Refresh the model catalog |
+| `/login` | Log in or switch provider |
+| `/reload` | Reload config, retry failed extensions |
+| `/settings` | Change theme, TUI, notices |
+| `/blackhole settings` | Change compaction mode, thresholds, memory switches |
+| `/context usage` | Show context usage |
+| `/usage` | Show account usage and DeepSeek balance |
+| `bash scripts/link-agent-resources.sh -n` | Dry run: link `~/.pi/agent` to this repository |
+
+`pi uninstall` is an alias of `pi remove`, and `pi update --self` is an alias of `pi update`.
+
+herdr keys: `alt+f` opens yazi, `alt+g` opens lazygit, add `shift` to open a pane instead of a popup.
+
+## Configuration
+
+Everything angle-bracketed, such as `<your-provider>` and `<your-editor>`, and every API key is a placeholder. Replace it or delete the field, pi falls back to its built-in defaults.
+
+### settings.json
+
+The template follows. The values match [config/settings.json](config/settings.json); only this copy carries comments. The real file must be strict JSON without comments, so strip them when you copy.
 
 ```jsonc
 {
-  // 给编辑器（VS Code 等）做校验与补全。
+  // Schema for editor validation and completion (VS Code and friends).
   "$schema": "https://pi.dev/schemas/settings.schema.json",
 
-  // 主题。system 跟随终端配色。
+  // Theme. system follows the terminal colors.
   "theme": "dark",
 
-  // 启动模型。安装后填实际值，不填就删掉这三个字段。
+  // Startup model. Fill in real values after install, or delete all three fields.
   "defaultProvider": "<your-provider>",
   "defaultModel": "<your-default-model>",
   "defaultThinkingLevel": "<your-thinking-level>",
 
-  // 隐藏记录里的思考块，只留最终输出。
+  // Hide thinking blocks in the transcript, keep the final output only.
   "hideThinkingBlock": true,
 
-  // 新项目的信任策略。always 不询问即信任；ask 逐次询问；never 一律不信任。只在 agent 目录的 settings.json 生效。
+  // Trust policy for new projects. always trusts without asking; ask prompts every time; never trusts anything. Only applies to the settings.json in the agent directory.
   "defaultProjectTrust": "always",
 
-  // 要装的扩展包。pi 首次启动按此安装。手动重装见 2.4。
+  // Extensions to install. pi installs them on first launch. See Usage for a manual reinstall.
   "packages": [
     "npm:pi-jingle",
     "npm:@narumitw/pi-btw",
@@ -167,71 +223,71 @@ pi remove npm:pi-observational-memory
     "npm:pi-blackhole"
   ],
 
-  // 用终端光标代替 pi 自绘光标。
+  // Use the terminal cursor instead of the one pi draws.
   "showHardwareCursor": false,
 
-  // Ctrl+P 能切换的模型。留空表示全部可用。格式 provider/model，加 :thinking 后缀可定该模型的思考等级。
+  // Models switchable with Ctrl+P. Empty means all of them. Format provider/model, add a :thinking suffix to pin that model's thinking level.
   "enabledModels": [],
 
-  // 输入框为空时连按两次 Esc 的动作。tree 打开会话树。
+  // Action for pressing Esc twice on an empty prompt. tree opens the session tree.
   "doubleEscapeAction": "tree",
 
-  // /tree 的初始过滤。default 全部；no-tools 隐藏工具消息；其余 user-only、labeled-only、all。
+  // Initial filter for /tree. default shows all; no-tools hides tool messages; the rest are user-only, labeled-only, all.
   "treeFilterMode": "no-tools",
 
-  // 任务完成时的音效。不要就删掉整个 sounds 块。
+  // Sound played when a task finishes. Delete the whole sounds block to disable.
   "sounds": {
     "agent_end": "~/.pi/agent/sounds/hey_listen_navi.wav"
   },
 
-  // Mermaid 渲染时机。off 不渲染；final 完成后渲染一次；streaming 边生成边渲染。
+  // When to render Mermaid. off never; final once when done; streaming while generating.
   "markdown": {
     "mermaid": "streaming"
   },
 
-  // TUI 模式。fullscreen 全屏；regular 常规滚动。也能在 /settings 改。
+  // TUI mode. fullscreen or regular scrolling. Also editable in /settings.
   "tuiMode": "fullscreen",
 
-  // 输入框水平内边距，取值 0-3。
+  // Horizontal padding of the input box, 0-3.
   "editorPaddingX": 0,
 
-  // 按模型设启动思考等级，键为 provider/modelId。也能在 /settings 改。
+  // Startup thinking level per model, keyed by provider/modelId. Also editable in /settings.
   "modelThinkingLevels": {},
 
-  // 自动压缩。enabled 是总开关；reserveTokens 预留回复 token（16384）；keepRecentTokens 保留最近 token（20000）；modelOverrides 按模型覆盖。
+  // Automatic compaction. enabled is the master switch; reserveTokens reserves reply tokens (16384); keepRecentTokens keeps the most recent tokens (20000); modelOverrides overrides per model.
   "compaction": {
     "enabled": true
   },
 
-  // 补全下拉可见条数，取值 3-20。
+  // Visible rows in the completion dropdown, 3-20.
   "autocompleteMaxVisible": 5,
 
-  // 退出全屏打印什么。transcript 打完整记录；resume-hint 打恢复提示。
+  // What to print when leaving fullscreen. transcript prints the whole transcript; resume-hint prints a resume hint.
   "fullscreenExitOutput": "transcript",
 
-  // 全屏滚动条。auto、always、hidden。
+  // Fullscreen scrollbar. auto, always, hidden.
   "fullscreenScrollbar": "hidden",
 
-  // 全屏下选中即复制。
+  // Copy on selection in fullscreen.
   "fullscreenCopyOnSelect": false,
 
-  // 全屏滚轮每格行数。auto 自适应，也可取 1-100。
+  // Lines per wheel notch in fullscreen. auto adapts, or use 1-100.
   "fullscreenWheelScrollLines": "auto",
 
-  // codemode 呈现方式。on 时其他工具照常声明给模型；only 时内置与扩展工具全部隐藏，模型只能经脚本调用。
-  // inlineBudget 是声明预算，默认 3000。内置扩展 mcp、llama.cpp、codemode、tool-search 默认加载，用 -builtin:<name> 关掉。
+  // How codemode is presented. on keeps other tools declared to the model; only hides built-in and extension tools so the model can reach them from scripts alone.
+  // inlineBudget is the declaration budget, 3000 by default. The built-in extensions mcp, llama.cpp, codemode and tool-search load by default; disable one with -builtin:<name>.
   "codemode": {
     "mode": "only",
     "inlineBudget": 5000
   },
 
-  // 启动时启用的工具。+name 加，-name 减。默认 read、bash、edit、write；+codemode 打开 codemode 脚本。
+  // Tools enabled at startup. +name adds, -name removes. Defaults are read, bash, edit, write; +codemode enables codemode scripts.
   "defaultTools": [
     "+codemode"
   ],
 
-  // 记录里的提示开关，四项默认都关。cacheMisses 提示明显缓存未命中；cacheWarming 提示保温请求的成本；
-  // compactionCosts 提示压缩与分支摘要的成本；reasoningDrops 提示 provider 丢弃 reasoning 项。也能在 /settings 的 Notices 改。
+  // Transient notices in the transcript, all off by default. cacheMisses flags obvious cache misses; cacheWarming reports the cost of warming requests;
+  // compactionCosts reports the cost of compaction and branch summaries; reasoningDrops reports reasoning items dropped by the provider. Also under Notices in /settings.
   "notices": {
     "cacheMisses": true,
     "cacheWarming": true,
@@ -239,136 +295,132 @@ pi remove npm:pi-observational-memory
     "reasoningDrops": true
   },
 
-  // 更新后显示精简 changelog，扩展包压成每包一行。
+  // Show a condensed changelog after an update, one line per extension package.
   "collapseChangelog": true,
 
-  // true 隐藏启动头与资源列表；header 只隐藏模型范围行与资源列表。
+  // true hides the startup header and resource list; header hides only the model range line and resource list.
   "quietStartup": false,
 
-  // 终端内联图片渲染。当前终端不支持时设 false，避免显示乱码。
+  // Inline image rendering in the terminal. Set false when the terminal does not support it to avoid garbled output.
   "terminal": {
     "showImages": false
   }
 }
 ```
 
-某个字段没有合适的值就删掉，pi 用内置默认值。三个模型字段不填，首次启动会引导选择。
+Leave the three model fields empty and the first launch walks you through choosing one. The full field table lives in the pi docs: <https://pi.dev/docs>.
 
-字段全表与取值见 pi 文档：<https://pi.dev/docs>。
-
-### 3.2 音效（可选）
+### Sounds (optional)
 
 ```bash
 mkdir -p ~/.pi/agent/sounds
 cp config/sounds/hey_listen_navi.wav ~/.pi/agent/sounds/
 ```
 
-不要提示音就跳过这步，删掉 `settings.json` 里的 `sounds` 字段。
+Skip this step for silence and delete the `sounds` field from `settings.json`.
 
-### 3.3 pi-blackhole
+### pi-blackhole
 
-配置文件是 `~/.pi/agent/pi-blackhole/pi-blackhole-config.json`。pi-blackhole 首次加载时按默认值生成，不用手工建。
+The config file is `~/.pi/agent/pi-blackhole/pi-blackhole-config.json`. pi-blackhole generates it from defaults on first load, so you do not have to create it by hand.
 
-日常调节用 `/blackhole settings`，压缩模式、阈值、记忆开关都在面板里，保存即生效。worker 模型不在面板里，只能改配置文件。
+Adjust day to day with `/blackhole settings`: compaction mode, thresholds and memory switches all live in that panel and apply on save. The worker model is not in the panel and can only be changed in the config file.
 
 ```bash
 mkdir -p ~/.pi/agent/pi-blackhole
 cp config/pi-blackhole/pi-blackhole-config.json ~/.pi/agent/pi-blackhole/
 ```
 
-模板里的 provider 与模型 id 都是占位符，换成你自己的。worker 用一个便宜的小模型就够。字段含义与默认值见 [`pi-blackhole`](https://www.npmjs.com/package/pi-blackhole)。
+The provider and model id in the template are placeholders, replace them with your own. A cheap small model is enough for the worker. Field meanings and defaults: [`pi-blackhole`](https://www.npmjs.com/package/pi-blackhole).
 
-### 3.4 pi-web-search-lite
+### pi-web-search-lite
 
 ```bash
 mkdir -p ~/.pi/agent/pi-web-search-lite
 cp config/pi-web-search-lite/config.json ~/.pi/agent/pi-web-search-lite/
 ```
 
-模板里的 API key 全换成占位符。字段含义见 [`pi-web-search-lite`](https://www.npmjs.com/package/pi-web-search-lite)。
+Every API key in the template is a placeholder. Field meanings: [`pi-web-search-lite`](https://www.npmjs.com/package/pi-web-search-lite).
 
-API key 在 exa.ai、jina.ai、tavily.com、firecrawl.dev、brave.com/search/api、perplexity.ai 申请。也可以用环境变量，形如 `EXA_API_KEY`。环境变量优先。
+Get keys from exa.ai, jina.ai, tavily.com, firecrawl.dev, brave.com/search/api and perplexity.ai. Environment variables work too, named like `EXA_API_KEY`, and take precedence.
 
-GitHub 链接默认交给 `gh`，先跑 `gh auth login`。不想走 gh，把 `handlers.github.enabled` 设为 `false`。
+GitHub links go through `gh` by default, so run `gh auth login` first. To skip gh, set `handlers.github.enabled` to `false`.
 
-### 3.5 pi-herdr-subagents-lite
+### pi-herdr-subagents-lite
 
-把 subagent 放到 herdr pane 里跑，每个 subagent 是一个独立 pi 进程。本机要先装好 herdr，pi 也要在 herdr pane 内运行，否则调用报 `not_in_herdr`。测试过 herdr 0.9.5 与 pi 1.4.0。herdr 自身配置见 5.1。
+Runs subagents inside herdr panes, each one a separate pi process. herdr must be installed, and pi must run inside a herdr pane, otherwise calls fail with `not_in_herdr`. Tested with herdr 0.9.5 and pi 1.4.0. For herdr itself see [herdr](#herdr).
 
-安装时不能加 `-l`。`-l` 只写项目级设置，子进程换个工作区就读不到这个扩展包：
+Do not pass `-l` when installing. `-l` writes project-level settings only, and child processes working elsewhere will not see the extension:
 
 ```bash
 pi install npm:pi-herdr-subagents-lite
 ```
 
-配置文件在 `~/.pi/agent/pi-herdr-subagents-lite/config.json`，不建就用默认值。
+The config file is `~/.pi/agent/pi-herdr-subagents-lite/config.json`; without one the defaults apply.
 
-profile 放在 `~/.pi/agent/pi-herdr-subagents-lite/profiles/`，扩展只读该目录下的 `*.md`。`examples/` 里是自带示例，扩展每次加载都会重置这个目录，要用就先复制到上一层。新机器上 `examples/` 在扩展加载时才生成，所以先启动一次 pi 或跑 `/reload`：
+Profiles live in `~/.pi/agent/pi-herdr-subagents-lite/profiles/`, and the extension reads only `*.md` files there. `examples/` ships sample profiles and is reset on every extension load, so copy what you want one level up first. On a fresh machine `examples/` appears only after the extension loads, so start pi once or run `/reload` beforehand:
 
 ```bash
 cd ~/.pi/agent/pi-herdr-subagents-lite/profiles && cp examples/worker.md worker.md
 ```
 
-## 4. AGENTS.md 与 skill
-
-### 4.1 AGENTS.md
+### AGENTS.md
 
 ```bash
 cp config/AGENTS.md ~/.pi/agent/AGENTS.md
 ```
 
-内容是中文编程规范，分需授权才能做、改动边界、工具、决策顺序、回复与文档几节。细则看 `config/AGENTS.md`，本节不重复。不要就跳过这步。只给某个项目写指令时，把 `AGENTS.md` 放在项目根。pi 从工作目录向上逐级读。
+The content is a Chinese coding convention split into authorization required, change boundaries, tools, decision order, and replies and docs. Read [config/AGENTS.md](config/AGENTS.md) for the details rather than repeating them here. Skip this step if you do not want it. For project-only instructions, put `AGENTS.md` in the project root; pi reads upward from the working directory.
 
-### 4.2 skill
+### Skills
 
-每个 skill 是一个目录，目录里必须有 `SKILL.md`，可以再带 `scripts/`、`references/`。把要用的目录复制到 `~/.pi/agent/skills/`：
+A skill is a directory with a mandatory `SKILL.md` and optional `scripts/` or `references/`. Copy the ones you want into `~/.pi/agent/skills/`:
 
 ```bash
 mkdir -p ~/.pi/agent/skills
 cp -r skills/plan ~/.pi/agent/skills/
-cp -r skills/rules-* ~/.pi/agent/skills/   # 规则 skill，其他 skill 会引用
+cp -r skills/rules-* ~/.pi/agent/skills/   # rule skills, referenced by the others
 ```
 
-`rules-design`、`rules-project-docs`、`rules-qa` 分别放架构、文档归属与 QA 规则。`plan`、`coding`、`audit` 等 skill 用 `skill://<name>` 指向它们。漏复制这几个，那些 skill 就缺规则。
+`rules-design`, `rules-project-docs` and `rules-qa` hold architecture, doc ownership and QA rules. Skills such as `plan`, `coding` and `audit` reference them through `skill://<name>`; skip those three and the rest lose their rules.
 
-`mineru-ocr` 还要 API token：优先读环境变量 `MINERU_API_TOKEN`，未设置时读 `~/.pi/agent/skills/mineru-ocr/token.txt`。token 在 mineru.net 申请。
+`mineru-ocr` also needs an API token: it reads `MINERU_API_TOKEN` first, then `~/.pi/agent/skills/mineru-ocr/token.txt`. Get a token at mineru.net.
 
-| 分类 | skill | 触发 | 用途 |
-|------|-------|------|------|
-| 开发流程 | `plan` | 手动 | 前置规划：澄清、ADR、架构与测试边界、规格与验收、任务拆解 |
-| 开发流程 | `research` | 手动 | 找一手外部事实、比较选型，写 `docs/research/` |
-| 开发流程 | `coding` | 手动 | 领 todo，垂直切片 TDD，收尾前跑 QA |
-| 开发流程 | `debug` | 手动 | 难 Bug：复现、二分隔离、根因修复与回归测试 |
-| 开发流程 | `benchmark` | 手动 | 核验基准测试与性能数字：瓶颈、物理上限、复现性 |
-| 开发流程 | `audit` | 手动 | 独立验收或对抗审查 diff：实跑判 AC、证明安全前提 |
-| 规则 | `rules-design` | 模型 | 架构与设计：垂直切片、深模块、函数核心与命令外壳、并发隔离 |
-| 规则 | `rules-project-docs` | 模型 | 项目文档归属：`docs/` 目录分工，同一事实只存一处 |
-| 规则 | `rules-qa` | 模型 | 项目 QA 命令：Python 与 Node 的检查项 |
-| 文档写作 | `docs-maintain` | 手动 | 巡检项目文档与代码注释 |
-| 文档写作 | `docs-readme` | 手动 | 按统一骨架写或重写 README，中英双语成对产出并校验结构 |
-| 文档写作 | `docs-article` | 手动 | 写长文：先散收素材，再逐段成形 |
-| 文档写作 | `docs-pr` | 手动 | PR 描述：Summary / Evidence / Merge Danger |
-| 文档写作 | `docs-commit` | 模型 | 写 Conventional Commits 提交信息 |
-| 文档写作 | `docs-glossary` | 模型 | 当场定术语，淘汰同义词 |
-| 学习研究 | `systematic-learning` | 手动 | 体系化学习，输出 Markdown 知识卡片 |
-| 学习研究 | `mineru-ocr` | 模型 | PDF、Office 文档、图片转 Markdown |
-| 元技能 | `create-skills` | 手动 | 创建或优化 skill 的向导 |
-| 元技能 | `correct` | 手动 | 把反复失误固化成架构、类型、lint 或测试约束 |
+| Group | Skill | Trigger | Purpose |
+|-------|-------|---------|---------|
+| Workflow | `plan` | Manual | Upfront planning: clarification, ADR, architecture and test boundaries, spec and acceptance, task breakdown |
+| Workflow | `research` | Manual | First-hand external facts and option comparison, written to `docs/research/` |
+| Workflow | `coding` | Manual | Pick up a todo, vertical-slice TDD, run QA before wrapping up |
+| Workflow | `debug` | Manual | Hard bugs: reproduce, bisect, fix the root cause, add a regression test |
+| Workflow | `benchmark` | Manual | Check benchmarks and performance numbers: bottleneck, physical limit, reproducibility |
+| Workflow | `audit` | Manual | Independent acceptance or adversarial review of a diff: run the ACs, prove the safety premises |
+| Rules | `rules-design` | Model | Architecture and design: vertical slices, deep modules, functional core and imperative shell, concurrency isolation |
+| Rules | `rules-project-docs` | Model | Doc ownership: what goes where under `docs/`, one fact stored once |
+| Rules | `rules-qa` | Model | Project QA commands for Python and Node |
+| Docs | `docs-maintain` | Manual | Audit project docs and code comments |
+| Docs | `docs-readme` | Manual | Write or rewrite a README from a fixed skeleton, produce English and Chinese in pairs, validate the structure |
+| Docs | `docs-article` | Manual | Long-form writing: gather material first, then shape it paragraph by paragraph |
+| Docs | `docs-pr` | Manual | PR description: Summary / Evidence / Merge Danger |
+| Docs | `docs-commit` | Model | Write Conventional Commits messages |
+| Docs | `docs-glossary` | Model | Settle a term on the spot, retire synonyms |
+| Learning | `systematic-learning` | Manual | Systematic learning as Markdown knowledge cards |
+| Learning | `mineru-ocr` | Model | PDF, Office documents and images to Markdown |
+| Meta | `create-skills` | Manual | Wizard for creating or improving a skill |
+| Meta | `correct` | Manual | Turn a repeated mistake into an architectural, type, lint or test constraint |
 
-触发方式对应表里的「触发」列。手动：`SKILL.md` 写了 `disable-model-invocation: true`，只能显式调用。模型：对话中自动加载。
+The Trigger column maps to the `SKILL.md` frontmatter. Manual means `disable-model-invocation: true`, so the skill only runs when invoked explicitly. Model means it loads on its own during a conversation.
 
-### 4.3 用链接代替复制（可选）
+### Link instead of copy (optional)
 
-只在作者本机用，不是推荐做法。前面两节的复制方式更适合大多数人，本地和仓库各一份，互不影响。
+Only used on the author's machine, not the recommended route. Copying as in the two sections above suits most people: local and repository stay separate and do not affect each other.
 
-链接方式让真源目录成为唯一副本。本地 `~/.pi/agent/AGENTS.md` 与 `skills/` 都是指向真源的符号链接，改 skill 直接落进真源，`git status` 立刻能看到，不必手工同步两份。
+Linking makes the source directory the single copy. `~/.pi/agent/AGENTS.md` and `skills/` become symlinks to the source, so editing a skill writes straight into it and `git status` shows it immediately, with nothing to sync by hand.
 
 ```bash
-bash scripts/link-agent-resources.sh -n   # 先看会做什么
-bash scripts/link-agent-resources.sh      # 把 ~/.pi/agent 链接到本仓库
+bash scripts/link-agent-resources.sh -n   # dry run, show what it would do
+bash scripts/link-agent-resources.sh      # link ~/.pi/agent to this repository
 ```
 
-本地目录和真源都能换，不限于 pi 和本仓库：
+Both the local directory and the source are configurable, not tied to pi or this repository:
 
 ```bash
 bash scripts/link-agent-resources.sh \
@@ -376,120 +428,132 @@ bash scripts/link-agent-resources.sh \
   -s /path/to/source-repo
 ```
 
-Windows 原生 PowerShell 用同一目录下的 `.ps1`，参数同名：
+Native Windows PowerShell uses the `.ps1` beside it with the same parameters:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\link-agent-resources.ps1 -DryRun
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\link-agent-resources.ps1 -Local D:\work\agent -Source D:\work\pi-setup
 ```
 
-脚本约定真源里 `AGENTS.md` 在根目录或 `config/` 下，`skills/` 在根目录。被替换的实体文件与目录移到 `<local 同级>/<local 名字>.backup-<时间戳>/`。重复执行会跳过已建好的链接。
+The scripts expect `AGENTS.md` in the source root or under `config/`, and `skills/` in the root. Files and directories being replaced move to `<local sibling>/<local name>.backup-<timestamp>/`. Re-running skips links that already exist.
 
-注意：
+Notes:
 
-- Windows 先开开发者模式，否则建不出真符号链接，两种脚本都一样
-- pi 正在运行时 `skills` 被占用，替换会失败，先退出 pi
-- 移动或重命名真源目录后链接失效，重跑脚本即可
+- Enable Windows Developer Mode first, otherwise no real symlink is created, with either script
+- `skills` is locked while pi runs, so the replacement fails; quit pi first
+- Moving or renaming the source directory breaks the links; re-run the script
 
-skill 的说明、token 与触发方式见 4.2。
+### herdr
 
-## 5. 配套工具配置（可选）
-
-herdr、yazi、lazygit 的配置与 pi 无关，用哪个就复制哪个。模板里的 `<your-editor>` 换成自己的编辑器路径，不换会在打开文件时报错。
-
-### 5.1 herdr
-
-路径：Windows 是 `%APPDATA%\herdr\config.toml`，macOS 与 Linux 是 `~/.config/herdr/config.toml`。
+Path: `%APPDATA%\herdr\config.toml` on Windows, `~/.config/herdr/config.toml` on macOS and Linux.
 
 ```bash
-mkdir -p ~/AppData/Roaming/herdr            # macOS 与 Linux 换成 ~/.config/herdr
+mkdir -p ~/AppData/Roaming/herdr            # ~/.config/herdr on macOS and Linux
 cp config/herdr/config.toml ~/AppData/Roaming/herdr/
 ```
 
-模板设了主题 one-dark 与 system 通知，关掉了提示音。yazi 与 lazygit 绑在 `alt+f`、`alt+g` 上开 popup，加 `shift` 直接开 pane，不用先按 `ctrl+b` 前缀。没装 yazi 或 lazygit，就删掉对应的 `[[keys.command]]` 块。
+The template sets the one-dark theme and system notifications, and silences the bell. yazi and lazygit are bound to `alt+f` and `alt+g` as popups, with `shift` opening a pane directly instead of going through the `ctrl+b` prefix. Delete the matching `[[keys.command]]` block if you do not have yazi or lazygit.
 
-`new_cwd = "follow"` 让新 pane、tab、workspace 继承源 pane 或 workspace 的工作目录，没有源就落在 `$HOME`。改成 `"current"` 则从 herdr 进程的工作目录启动，不继承源 pane。
+`new_cwd = "follow"` makes new panes, tabs and workspaces inherit the working directory of the source pane or workspace, falling back to `$HOME` when there is none. Set it to `"current"` to start from the working directory of the herdr process instead.
 
-`host_cursor = "native"` 用原生光标，Windows 上中文输入法的候选框才定位得对。其他平台删掉这行。
+`host_cursor = "native"` uses the native cursor, which is what places the IME candidate window correctly on Windows. Delete the line on other platforms.
 
-改完用 `herdr config check` 校验。
+Validate changes with `herdr config check`.
 
-### 5.2 yazi
+### yazi
 
-路径：Windows 是 `%APPDATA%\yazi\config\`，macOS 与 Linux 是 `~/.config/yazi/`。
+Path: `%APPDATA%\yazi\config\` on Windows, `~/.config/yazi/` on macOS and Linux.
 
 ```bash
-mkdir -p ~/AppData/Roaming/yazi/config      # macOS 与 Linux 换成 ~/.config/yazi
+mkdir -p ~/AppData/Roaming/yazi/config      # ~/.config/yazi on macOS and Linux
 cp config/yazi/*.toml ~/AppData/Roaming/yazi/config/
 ```
 
-`yazi.toml` 调栏宽比与行模式，`keymap.toml` 把 `T` 绑到预览栏最大化，`theme.toml` 指定 One Dark 配色，`package.toml` 锁插件与配色版本。
+`yazi.toml` sets column ratios and line mode, `keymap.toml` binds `T` to maximize the preview column, `theme.toml` picks the One Dark palette, and `package.toml` pins plugin and flavor versions.
 
-插件与配色都不进仓库，按 `package.toml` 装：
+Plugins and flavors stay out of the repository, install them from `package.toml`:
 
 ```bash
 cd ~/AppData/Roaming/yazi/config && ya pkg install
 ```
 
-加插件用 `ya pkg add owner/name`，`name` 别带 `.yazi` 后缀，带了报 `must be in kebab-case`。
+Add a plugin with `ya pkg add owner/name`; leave the `.yazi` suffix off `name` or it fails with `must be in kebab-case`.
 
-`*.md` 预览走 faster-piper，再由它调 `glow`。两者都要在 PATH 上，faster-piper 还要求 Yazi 26.8.15+。Windows 上 faster-piper 经 POSIX shell 跑命令，需要 Git for Windows 的 `usr\bin` 在 PATH 里。不要 markdown 预览，就删掉 `yazi.toml` 的 `[[plugin.prepend_previewers]]` 块与 `package.toml` 的 faster-piper 依赖。
+`*.md` previews go through faster-piper, which in turn calls `glow`. Both must be on PATH, and faster-piper needs Yazi 26.8.15+. On Windows faster-piper runs commands through a POSIX shell, so `usr\bin` from Git for Windows must be on PATH. Without Markdown previews, delete the `[[plugin.prepend_previewers]]` block in `yazi.toml` and the faster-piper dependency in `package.toml`.
 
-模板只改了 windows 那条 opener，unix 那条仍走 `$EDITOR`。
+The template only touches the windows opener; the unix one still uses `$EDITOR`.
 
-### 5.3 lazygit
+### lazygit
 
-路径：Windows 读 `%LOCALAPPDATA%\lazygit\config.yml`，也认 `%APPDATA%\lazygit\config.yml`；Linux 是 `~/.config/lazygit/config.yml`，macOS 是 `~/Library/Application Support/lazygit/config.yml`。
+Path: Windows reads `%LOCALAPPDATA%\lazygit\config.yml` and also accepts `%APPDATA%\lazygit\config.yml`; Linux uses `~/.config/lazygit/config.yml`, macOS `~/Library/Application Support/lazygit/config.yml`.
 
 ```bash
 mkdir -p ~/AppData/Roaming/lazygit
 cp config/lazygit/config.yml ~/AppData/Roaming/lazygit/
 ```
 
-模板改了圆角边框、侧栏宽度、diff 换行与时间格式，关了启动弹窗与退出确认，自动拉取间隔设为 90 秒。`nerdFontsVersion: "3"` 要求终端装 Nerd Font v3，没有就删掉这行。
+The template switches to rounded borders, wider side panels, wrapped diffs and a different time format, turns off the startup popup and the quit confirmation, and fetches every 90 seconds. `nerdFontsVersion: "3"` requires a Nerd Font v3 in the terminal; delete the line without one.
 
-`os.editCommand` 换成自己的编辑器。`os.openCommand` 的 `explorer` 与 `os.copyToClipboardCommand` 的 `clip` 是 Windows 专用，其他平台删掉这两行。`editCommandTemplate` 带 `--wait`，只对 Zed、Code 这类关闭后才返回的编辑器成立。
+Point `os.editCommand` at your editor. `explorer` in `os.openCommand` and `clip` in `os.copyToClipboardCommand` are Windows-only, delete both lines elsewhere. `editCommandTemplate` passes `--wait`, which only holds for editors that return on close, such as Zed or Code.
 
-## 6. 校验、升级、卸载
+### Windows
 
-装完先在系统 shell 里核对：
+pi looks for bash in this order: `shellPath` in `settings.json` → `%ProgramFiles%\Git\bin\bash.exe` → `%ProgramFiles(x86)%\Git\bin\bash.exe` → `bash.exe` on PATH. If Git is installed but bash cannot be found, run `where bash` and look at the first entry. Either move `C:\Program Files\Git\bin` to the front of PATH or pin it in `settings.json`:
+
+```json
+"shellPath": "C:\\Program Files\\Git\\bin\\bash.exe"
+```
+
+While on Windows, set git up too:
 
 ```bash
-pi --version   # 有版本号
-pi list        # 列出 packages 里的扩展包
+git config --global core.autocrlf input    # store LF in repositories
+git config --global core.quotepath false   # show Chinese file names as-is
+git config --global core.symlinks true     # understand symlinks
 ```
 
-再进 pi 跑两条：
+Older repositories need `git config core.symlinks true` one by one.
 
-```
-!printf 'Bash is working\n'   # 能输出说明 bash 工具通了
-/reload                       # 重载配置，重试装失败的扩展包
-```
-
-日常维护：
+Batch scripts must be stored as CRLF or cmd misparses them. Put that in the global attributes:
 
 ```bash
-pi update --all          # 更新 pi 与全部扩展包
-pi update                # 只更新 pi
-pi update --extensions   # 只更新扩展包
-pi update --models       # 刷新模型目录
-pi remove <source>       # 卸载，同时清掉 settings.json 里的条目
+mkdir -p ~/.config/git
+cat >> ~/.config/git/attributes <<'EOF'
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+EOF
 ```
 
-`pi uninstall` 是 `pi remove` 的别名，`pi update --self` 是 `pi update` 的别名。
+For `ln -s` to create real symlinks, enable Windows Developer Mode or run as administrator. `winsymlinks` must be the first entry in `MSYS`, later ones have no effect:
 
-## 7. 装完之后还要自己做
+```bash
+echo 'export MSYS="winsymlinks:nativestrict${MSYS:+,$MSYS}"' >> ~/.bashrc
+```
 
-下面这些事脚本搞不定，装完逐条处理：
+Reopen the terminal to apply.
 
-| 优先级 | 事项 | 位置 | 见 |
-|--------|------|------|----|
-| 必须 | 登录或填 API key，设默认模型 | `/login` 或环境变量；`~/.pi/agent/settings.json` | 2.4、3.1 |
-| 必须 | 搜索 API key | `~/.pi/agent/pi-web-search-lite/config.json` | 3.4 |
-| 必须 | MinerU API token，装了 `mineru-ocr` 才需要 | `~/.pi/agent/skills/mineru-ocr/token.txt` | 4.2 |
-| 推荐 | pi-blackhole 阈值与 worker 模型 | `~/.pi/agent/pi-blackhole/pi-blackhole-config.json` | 3.3 |
-| 推荐 | 按模型设思考等级 | `~/.pi/agent/settings.json` 的 `modelThinkingLevels` 字段 | 3.1 |
-| 可选 | `shellPath` | `~/.pi/agent/settings.json` | 1 |
-| 可选 | AGENTS.md | `~/.pi/agent/AGENTS.md` | 4.1 |
-| 可选 | 提示音 | `~/.pi/agent/settings.json` 的 `sounds` 字段 | 3.2 |
-| 可选 | 复制 herdr、yazi、lazygit 配置，替换 `<your-editor>` | `config/herdr/`、`config/yazi/`、`config/lazygit/` | 5 |
+## Docs
+
+| Path | Contents |
+|------|----------|
+| [`config/settings.json`](config/settings.json) | pi global settings template |
+| [`config/AGENTS.md`](config/AGENTS.md) | Global coding conventions |
+| [`config/pi-blackhole/`](config/pi-blackhole/) | Memory and compaction config |
+| [`config/pi-web-search-lite/`](config/pi-web-search-lite/) | Search handlers and API keys |
+| [`config/herdr/`](config/herdr/), [`config/yazi/`](config/yazi/), [`config/lazygit/`](config/lazygit/) | Terminal tool configs |
+| [`config/sounds/`](config/sounds/) | Task completion sound |
+| [`skills/`](skills/) | 19 skills, one row each in the table above |
+| [`scripts/`](scripts/) | bash and PowerShell scripts that link `~/.pi/agent` |
+
+pi's own documentation: <https://pi.dev/docs>.
+
+## Contributing
+
+- Run the changed commands on your own machine first, and include `pi --version` output in the PR
+- No secrets, tokens or machine-specific paths in the repository, use placeholders
+- Conventional Commits, one kind of change per commit
+
+## License
+
+MIT. Copyright (c) 2026 setwhite. See [LICENSE](LICENSE).
