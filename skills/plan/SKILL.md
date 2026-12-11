@@ -1,6 +1,7 @@
 ---
 name: plan
-description: 前置规划与拆解。当用户要求设计新功能、做跨模块重构、写规格或 ADR、拆解任务，或需求尚未定稿时使用。
+description: 前置规划与拆解：澄清需求、定 spec 与 ADR、拆解待办。
+disable-model-invocation: true
 ---
 
 # 前置规划

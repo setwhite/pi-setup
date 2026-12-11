@@ -1,6 +1,7 @@
 ---
 name: debug
-description: 根因调试协议。当用户排查原因不明的报错、失败测试、偶发故障或性能回退时使用。
+description: 根因调试：稳定复现、最小隔离、单变量验证、回归修复。
+disable-model-invocation: true
 ---
 
 # 根因调试

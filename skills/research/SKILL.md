@@ -1,6 +1,7 @@
 ---
 name: research
-description: 独立技术调研。当用户要求技术选型、对比外部方案、调研开源实现或核实第三方库行为时使用。
+description: 独立技术调研：选型对比、核实外部事实、产出结论文档。
+disable-model-invocation: true
 ---
 
 # 技术调研

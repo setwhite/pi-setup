@@ -335,16 +335,16 @@ cp -r skills/rules-* ~/.pi/agent/skills/   # 规则 skill，其他 skill 会引�
 
 | 分类 | skill | 触发 | 用途 |
 |------|-------|------|------|
-| 开发流程 | `plan` | 模型 | 前置规划：澄清、ADR、架构与测试边界、规格与验收、任务拆解 |
-| 开发流程 | `research` | 模型 | 找一手外部事实、比较选型，写 `docs/research/` |
-| 开发流程 | `coding` | 模型 | 领 todo，垂直切片 TDD，收尾前跑 QA |
-| 开发流程 | `debug` | 模型 | 难 Bug：复现、二分隔离、根因修复与回归测试 |
+| 开发流程 | `plan` | 手动 | 前置规划：澄清、ADR、架构与测试边界、规格与验收、任务拆解 |
+| 开发流程 | `research` | 手动 | 找一手外部事实、比较选型，写 `docs/research/` |
+| 开发流程 | `coding` | 手动 | 领 todo，垂直切片 TDD，收尾前跑 QA |
+| 开发流程 | `debug` | 手动 | 难 Bug：复现、二分隔离、根因修复与回归测试 |
 | 开发流程 | `benchmark` | 手动 | 核验基准测试与性能数字：瓶颈、物理上限、复现性 |
-| 开发流程 | `audit` | 模型 | 独立验收或对抗审查 diff：实跑判 AC、证明安全前提 |
+| 开发流程 | `audit` | 手动 | 独立验收或对抗审查 diff：实跑判 AC、证明安全前提 |
 | 规则 | `rules-design` | 模型 | 架构与设计：垂直切片、深模块、函数核心与命令外壳、并发隔离 |
 | 规则 | `rules-project-docs` | 模型 | 项目文档归属：`docs/` 目录分工，同一事实只存一处 |
 | 规则 | `rules-qa` | 模型 | 项目 QA 命令：Python 与 Node 的检查项 |
-| 文档写作 | `docs-maintain` | 手动 | 巡检文档、根 README 与代码注释 |
+| 文档写作 | `docs-maintain` | 手动 | 巡检项目文档与代码注释 |
 | 文档写作 | `docs-article` | 手动 | 写长文：先散收素材，再逐段成形 |
 | 文档写作 | `docs-pr` | 手动 | PR 描述：Summary / Evidence / Merge Danger |
 | 文档写作 | `docs-commit` | 模型 | 写 Conventional Commits 提交信息 |

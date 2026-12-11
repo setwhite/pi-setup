@@ -1,6 +1,7 @@
 ---
 name: audit
-description: 独立验收与对抗审查。当用户要求验收待审任务、审查分支改动或做对抗 review 时使用。
+description: 独立验收与对抗审查：逐条实跑验收标准、审查分支改动。
+disable-model-invocation: true
 ---
 
 # 独立验收与对抗审查

@@ -1,6 +1,7 @@
 ---
 name: coding
-description: 垂直切片 TDD 开发。当需求已明确，用户要求按待办推进、实现功能或修改代码时使用。
+description: 垂直切片 TDD 开发：按待办推进、测试先行。
+disable-model-invocation: true
 ---
 
 # 开发
