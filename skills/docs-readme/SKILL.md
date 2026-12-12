@@ -1,7 +1,7 @@
 ---
 name: docs-readme
 disable-model-invocation: true
-description: 按统一骨架写或重写 README，中英双语成对产出并做结构校验。
+description: 编写或同步中英文 README。
 ---
 
 # README 写作
@@ -10,68 +10,35 @@ description: 按统一骨架写或重写 README，中英双语成对产出并做
 
 ## 骨架
 
-节顺序固定，节可以省略，顺序不改。
+Install、Usage、License 必备。其余按需保留，顺序如下：
 
-```markdown
-# <名字>
+- Install：3 行内安装命令，另附验证命令和预期输出
+- Quick start：最小示例与结果
+- Why：3 到 5 行说明痛点
+- Features：最多 6 条，每条一句
+- Usage：工具、命令或快捷键，每项一行
+- Configuration：最小配置，细节链接到已有文档
+- Docs：路径和一句话简介
+- Contributing
+- License：SPDX 全名、版权所有者、LICENSE 链接
 
-<一句话定义>
-
-<封面图，或终端代码块截图>
-
-## Install
-<三行以内可复制命令>
-<一行验证命令与预期输出>
-
-## Quick start
-<最小可用示例与预期输出>
-
-## Why
-<3 到 5 行：没有它之前哪里别扭>
-
-## Features
-<不超过 6 条，每条一句，只写卖点>
-
-## Usage
-<工具、命令、快捷键，逐项一行>
-
-## Configuration
-<最小可用配置，其余指向 docs/>
-
-## Docs
-<索引：路径加一句话内容>
-
-## Contributing
-
-## License
-<SPDX 全名，版权所有者，链 LICENSE>
-```
-
-完成条件：保留下来的每个二级节都有内容，没有占位符。
 
 ## 硬规则
 
-- 一句话定义放 H1 正下方，独立成行，不超过 120 字符，句式取「X 是给谁用的什么，做哪件事」
-- 超过 100 行在 H1 之后加目录，目录覆盖全部二级标题
-- License 永远是最后一个二级节，写 SPDX 全名与版权所有者
-- 装完必须给验证命令并写出预期输出；找不到就写一条能看状态的命令，不编造输出
-- README.md 用英文，README.zh-CN.md 用中文，其他语言用 README.<BCP47>.md；两版节顺序一一对应
-- 命令、键位、默认值从代码与 --help 抄，不凭记忆写
-- 纯文本工具用代码块贴终端输出，图片只给封面与图形界面
-- 只改 README 与它引用的图片，不动代码与 docs/
+- H1 下用 120 字符以内的一句话写清受众、用途和问题。超过 100 行时，定义后加覆盖全部二级标题的目录
+- 终端输出用代码块，图片只用于封面和 GUI。除必要示例外，代码块不超过 15 行
+- 只改 README 及引用图片。许可证和版权所有者以项目文件为准，缺失先问
 
 ## 步骤
 
-1. 摸底。读 package.json 的 description、bin 与入口文件，抄出工具名、命令名与默认值。完成条件：能说清读者是谁、安装命令是什么、跑通的标志是什么。
-2. 套骨架填内容。完成条件：要么补全，要么删掉整节，没有 TODO 与空标题。
-3. 下沉细节。把超过 15 行的配置块、边界行为表、错误清单、研究数据移进 docs/，README 只留链接。完成条件：README 里没有超过 15 行的代码块，骨架要求的示例除外。
-4. 双语同步。先写完英文，再按同节顺序翻译。完成条件：两文件二级节数量一致，两版都通过校验。
-5. 实跑验收。逐条执行 Install 与 Quick start 的命令，用真实输出替换文档里的示例输出。
+1. 查包清单、入口与 `--help`，核对命令、键位和默认值
+2. 先写英文 `README.md`。实跑安装与示例，填入真实输出。无专用验证命令时用状态命令
+3. 同步 `README.zh-CN.md`，章节、命令和示例对应，不留占位符。其他语言用 `README.<BCP47>.md`
 
 ## 验收
 
 ```bash
-uv run python scripts/check_readme.py README.md README.zh-CN.md
+uv run python scripts/check_readme.py "<项目根目录>/README.md" "<项目根目录>/README.zh-CN.md"
 ```
 
-脚本只查结构与相对链接，内容好坏靠步骤 5 的实跑。
+在本 skill 目录运行，传绝对路径。两份文件都须通过，跳过不算。

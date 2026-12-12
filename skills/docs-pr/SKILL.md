@@ -1,25 +1,26 @@
 ---
 name: docs-pr
-disable-model-invocation: true
-description: 生成高信噪比 PR 描述：Summary、Evidence、Merge Danger。
+description: PR 描述。当用户要求起草或改写 PR 标题、正文时使用。
 ---
 
 # PR 描述
 
-短句直说，术语用 `docs/GLOSSARY.md` 规范词，不抄原始 diff。
+从目标分支的 merge base 核对 PR 差异，排除未提交改动。只要求文案时交付草稿。
+
+对照同一场景的前后行为，复用匹配当前版本的证据，未实跑标 `unproven`。纯重构说明不变的契约。区分代码回滚与数据恢复。
 
 ```markdown
 ## Summary
 
-<最小可视化视图：伪代码 / 调用树 / 组件树 / Mermaid>
+<变化与动机>
 
 ## Evidence
 
-- Before: <失败测试或输出> (path:line)
-- After: <通过测试或输出> (path:line)
+- Before: <原行为与证据>
+- After: <当前行为与证据>
 
 ## Merge Danger
 
 - Reversibility: Two-way door（可回滚） / One-way door（不可逆，附原因）
-- Blast Radius: <影响范围；非局部改动写明安全前提与实跑证明，未实跑标 unproven>
+- Blast Radius: <影响范围；非局部改动附安全前提和实跑证据>
 ```
