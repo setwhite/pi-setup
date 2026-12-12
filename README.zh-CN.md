@@ -16,7 +16,7 @@ pi 的安装与配置模板：全局设置、扩展包、AGENTS.md、可选 skil
 pi-setup/
 ├── config/     pi 设置、扩展配置、herdr、yazi、lazygit 配置
 ├── scripts/    链接 ~/.pi/agent 的脚本
-└── skills/     19 个 skill
+└── skills/     21 个 skill
 ```
 
 ## 安装
@@ -152,7 +152,7 @@ pi 装完是空的：扩展包要自己挑，字段要自己查，Windows 上还
 - `settings.json` 逐字段带注释，模型、主题、codemode、压缩、通知全覆盖
 - 11 个扩展包自动安装，表格写清各自干什么，不需要的删一行
 - Windows 三处坑已补齐：bash 查找顺序、git 换行符、真符号链接
-- AGENTS.md 加 19 个 skill，含规划、调试、验收、文档流程
+- AGENTS.md 加 21 个 skill，含规划、调试、审查、验收、文档流程
 - herdr、yazi、lazygit 配置随仓库带，键位已绑好
 - `scripts/link-agent-resources.sh` 把 `~/.pi/agent` 链接到真源，改完即生效
 
@@ -369,7 +369,7 @@ cd ~/.pi/agent/pi-herdr-subagents-lite/profiles && cp examples/worker.md worker.
 cp config/AGENTS.md ~/.pi/agent/AGENTS.md
 ```
 
-内容是中文编程规范，分需授权才能做、改动边界、工具、决策顺序、回复与文档几节。细则看 [config/AGENTS.md](config/AGENTS.md)，本节不重复。不要就跳过这步。只给某个项目写指令时，把 `AGENTS.md` 放在项目根。pi 从工作目录向上逐级读。
+内容是中文编程规范，分授权边界、执行边界、工具、决策原则、工程原则、表达规范几节。细则看 [config/AGENTS.md](config/AGENTS.md)，本节不重复。不要就跳过这步。只给某个项目写指令时，把 `AGENTS.md` 放在项目根。pi 从工作目录向上逐级读。
 
 ### skill
 
@@ -381,23 +381,25 @@ cp -r skills/plan ~/.pi/agent/skills/
 cp -r skills/rules-* ~/.pi/agent/skills/   # 规则 skill，其他 skill 会引用
 ```
 
-`rules-design`、`rules-project-docs`、`rules-qa` 分别放架构、文档归属与 QA 规则。`plan`、`coding`、`audit` 等 skill 用 `skill://<name>` 指向它们。漏复制这几个，那些 skill 就缺规则。
+`rules-design`、`rules-project-docs`、`rules-qa` 分别放架构、文档归属与 QA 规则。`plan`、`work`、`audit` 等 skill 用相对路径（`../rules-design/SKILL.md`）读取它们。漏复制这几个，那些 skill 就缺规则。
 
 `mineru-ocr` 还要 API token：优先读环境变量 `MINERU_API_TOKEN`，未设置时读 `~/.pi/agent/skills/mineru-ocr/token.txt`。token 在 mineru.net 申请。
 
 | 分类 | skill | 触发 | 用途 |
 |------|-------|------|------|
-| 开发流程 | `plan` | 手动 | 前置规划：澄清、ADR、架构与测试边界、规格与验收、任务拆解 |
+| 开发流程 | `work` | 手动 | 从需求或中断点推进一项改动，走到哪步只读那步的 skill |
+| 开发流程 | `plan` | 手动 | 明确目标并拆成可独立验收的改动，ADR、spec、todo 细节按需读取 |
 | 开发流程 | `research` | 手动 | 找一手外部事实、比较选型，写 `docs/research/` |
 | 开发流程 | `coding` | 手动 | 领 todo，垂直切片 TDD，收尾前跑 QA |
 | 开发流程 | `debug` | 手动 | 难 Bug：复现、二分隔离、根因修复与回归测试 |
 | 开发流程 | `benchmark` | 手动 | 核验基准测试与性能数字：瓶颈、物理上限、复现性 |
-| 开发流程 | `audit` | 手动 | 独立验收或对抗审查 diff：实跑判 AC、证明安全前提 |
-| 规则 | `rules-design` | 模型 | 架构与设计：垂直切片、深模块、函数核心与命令外壳、并发隔离 |
-| 规则 | `rules-project-docs` | 模型 | 项目文档归属：`docs/` 目录分工，同一事实只存一处 |
-| 规则 | `rules-qa` | 模型 | 项目 QA 命令：Python 与 Node 的检查项 |
+| 开发流程 | `review` | 模型 | 静态审查 diff 或 PR：找契约破坏与反例，不重复实跑 |
+| 开发流程 | `audit` | 手动 | 子代理独立验收：逐条实跑 AC、复现缺陷、标注未证实前提 |
+| 规则 | `rules-design` | 手动 | 架构与设计：模块边界、公开接口、并发隔离 |
+| 规则 | `rules-project-docs` | 手动 | 项目文档归属：`docs/` 目录分工，同一事实只存一处 |
+| 规则 | `rules-qa` | 手动 | 项目 QA 命令：Python 与 Node 的检查项 |
 | 文档写作 | `docs-maintain` | 手动 | 巡检项目文档与代码注释 |
-| 文档写作 | `docs-readme` | 手动 | 按统一骨架写或重写 README，中英双语成对产出并校验结构 |
+| 文档写作 | `docs-readme` | 手动 | 编写或同步中英文 README，并校验结构 |
 | 文档写作 | `docs-article` | 手动 | 写长文：先散收素材，再逐段成形 |
 | 文档写作 | `docs-pr` | 手动 | PR 描述：Summary / Evidence / Merge Danger |
 | 文档写作 | `docs-commit` | 模型 | 写 Conventional Commits 提交信息 |
@@ -543,7 +545,7 @@ echo 'export MSYS="winsymlinks:nativestrict${MSYS:+,$MSYS}"' >> ~/.bashrc
 | [`config/pi-web-search-lite/`](config/pi-web-search-lite/) | 搜索 handler 与 API key |
 | [`config/herdr/`](config/herdr/)、[`config/yazi/`](config/yazi/)、[`config/lazygit/`](config/lazygit/) | 终端工具配置 |
 | [`config/sounds/`](config/sounds/) | 任务完成提示音 |
-| [`skills/`](skills/) | 19 个 skill，逐个见上表 |
+| [`skills/`](skills/) | 21 个 skill，逐个见上表 |
 | [`scripts/`](scripts/) | 链接 `~/.pi/agent` 的 bash 与 PowerShell 脚本 |
 
 pi 自身的文档：<https://pi.dev/docs>。

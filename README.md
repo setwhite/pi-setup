@@ -16,7 +16,7 @@ Install and configuration template for pi: global settings, extension packages, 
 pi-setup/
 ├── config/     pi settings, extension configs, herdr / yazi / lazygit configs
 ├── scripts/    scripts that link ~/.pi/agent
-└── skills/     19 skills
+└── skills/     21 skills
 ```
 
 ## Install
@@ -152,7 +152,7 @@ Copy what you need, delete the sections you do not.
 - `settings.json` annotated field by field: models, theme, codemode, compaction, notices
 - 11 extensions installed automatically, each described in the table
 - Windows gaps closed: bash lookup order, git line endings, real symlinks
-- AGENTS.md plus 19 skills covering planning, debugging, review and docs
+- AGENTS.md plus 21 skills covering planning, debugging, review and docs
 - herdr, yazi and lazygit configs with keybindings already bound
 - `scripts/link-agent-resources.sh` links `~/.pi/agent` to the real source, so edits apply immediately
 
@@ -369,7 +369,7 @@ cd ~/.pi/agent/pi-herdr-subagents-lite/profiles && cp examples/worker.md worker.
 cp config/AGENTS.md ~/.pi/agent/AGENTS.md
 ```
 
-The content is a Chinese coding convention split into authorization required, change boundaries, tools, decision order, and replies and docs. Read [config/AGENTS.md](config/AGENTS.md) for the details rather than repeating them here. Skip this step if you do not want it. For project-only instructions, put `AGENTS.md` in the project root; pi reads upward from the working directory.
+The content is a Chinese coding convention split into authorization boundaries, execution boundaries, tools, decision principles, engineering principles, and writing style. Read [config/AGENTS.md](config/AGENTS.md) for the details rather than repeating them here. Skip this step if you do not want it. For project-only instructions, put `AGENTS.md` in the project root; pi reads upward from the working directory.
 
 ### Skills
 
@@ -381,23 +381,25 @@ cp -r skills/plan ~/.pi/agent/skills/
 cp -r skills/rules-* ~/.pi/agent/skills/   # rule skills, referenced by the others
 ```
 
-`rules-design`, `rules-project-docs` and `rules-qa` hold architecture, doc ownership and QA rules. Skills such as `plan`, `coding` and `audit` reference them through `skill://<name>`; skip those three and the rest lose their rules.
+`rules-design`, `rules-project-docs` and `rules-qa` hold architecture, doc ownership and QA rules. Skills such as `plan`, `work` and `audit` load them by relative path, `../rules-design/SKILL.md`; skip those three and the rest lose their rules.
 
 `mineru-ocr` also needs an API token: it reads `MINERU_API_TOKEN` first, then `~/.pi/agent/skills/mineru-ocr/token.txt`. Get a token at mineru.net.
 
 | Group | Skill | Trigger | Purpose |
 |-------|-------|---------|---------|
-| Workflow | `plan` | Manual | Upfront planning: clarification, ADR, architecture and test boundaries, spec and acceptance, task breakdown |
+| Workflow | `work` | Manual | Carry one change from the requirement or the interruption point, loading only the skills the current step needs |
+| Workflow | `plan` | Manual | Clarify the goal, then cut it into independently acceptable changes; ADR, spec and todo detail on demand |
 | Workflow | `research` | Manual | First-hand external facts and option comparison, written to `docs/research/` |
 | Workflow | `coding` | Manual | Pick up a todo, vertical-slice TDD, run QA before wrapping up |
 | Workflow | `debug` | Manual | Hard bugs: reproduce, bisect, fix the root cause, add a regression test |
 | Workflow | `benchmark` | Manual | Check benchmarks and performance numbers: bottleneck, physical limit, reproducibility |
-| Workflow | `audit` | Manual | Independent acceptance or adversarial review of a diff: run the ACs, prove the safety premises |
-| Rules | `rules-design` | Model | Architecture and design: vertical slices, deep modules, functional core and imperative shell, concurrency isolation |
-| Rules | `rules-project-docs` | Model | Doc ownership: what goes where under `docs/`, one fact stored once |
-| Rules | `rules-qa` | Model | Project QA commands for Python and Node |
+| Workflow | `review` | Model | Static review of a diff or a PR: broken contracts and counterexamples, no rerun |
+| Workflow | `audit` | Manual | Independent acceptance in a subagent: run each AC, reproduce defects, mark unproven premises |
+| Rules | `rules-design` | Manual | Architecture and design: module boundaries, public interfaces, concurrency isolation |
+| Rules | `rules-project-docs` | Manual | Doc ownership: what goes where under `docs/`, one fact stored once |
+| Rules | `rules-qa` | Manual | Project QA commands for Python and Node |
 | Docs | `docs-maintain` | Manual | Audit project docs and code comments |
-| Docs | `docs-readme` | Manual | Write or rewrite a README from a fixed skeleton, produce English and Chinese in pairs, validate the structure |
+| Docs | `docs-readme` | Manual | Write or sync the English and Chinese README, validate the structure |
 | Docs | `docs-article` | Manual | Long-form writing: gather material first, then shape it paragraph by paragraph |
 | Docs | `docs-pr` | Manual | PR description: Summary / Evidence / Merge Danger |
 | Docs | `docs-commit` | Model | Write Conventional Commits messages |
@@ -543,7 +545,7 @@ Reopen the terminal to apply.
 | [`config/pi-web-search-lite/`](config/pi-web-search-lite/) | Search handlers and API keys |
 | [`config/herdr/`](config/herdr/), [`config/yazi/`](config/yazi/), [`config/lazygit/`](config/lazygit/) | Terminal tool configs |
 | [`config/sounds/`](config/sounds/) | Task completion sound |
-| [`skills/`](skills/) | 19 skills, one row each in the table above |
+| [`skills/`](skills/) | 21 skills, one row each in the table above |
 | [`scripts/`](scripts/) | bash and PowerShell scripts that link `~/.pi/agent` |
 
 pi's own documentation: <https://pi.dev/docs>.
