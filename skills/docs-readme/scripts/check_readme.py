@@ -1,19 +1,8 @@
-"""README 结构校验（零第三方依赖）。
-
-检查项：
-1. 恰好一个 H1。
-2. H1 后首个非空行（一句话定义）不超过 120 字符，不以 > 开头。
-3. 超过 100 行时必须带目录锚点链接。
-4. 必备节：Install、Usage、License（中英标题都认）。
-5. License 是最后一个二级节。
-6. 相对链接指向的文件存在。
-7. 目录内 README.md 与 README.zh-CN.md 并存时，两版二级节数量一致。
-
-用法：uv run python scripts/check_readme.py <文件或目录>...
-"""
+"""校验双语 README 的结构、目录与链接。"""
 
 from __future__ import annotations
 
+import io
 import re
 import sys
 from pathlib import Path
@@ -22,11 +11,18 @@ from urllib.parse import unquote
 MAX_SUMMARY = 120
 TOC_MIN_LINES = 100
 
-REQUIRED = {
-    "Install": ("install", "安装"),
+SECTIONS = {
+    "Install": ("install", "installation", "安装"),
+    "Quick start": ("quick start", "quickstart", "快速开始", "快速上手"),
+    "Why": ("why", "为什么用它", "为什么"),
+    "Features": ("features", "功能", "特性"),
     "Usage": ("usage", "用法", "使用"),
+    "Configuration": ("configuration", "配置"),
+    "Docs": ("docs", "documentation", "文档"),
+    "Contributing": ("contributing", "参与贡献", "贡献"),
     "License": ("license", "licence", "许可", "许可证"),
 }
+REQUIRED = ("Install", "Usage", "License")
 
 HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
@@ -69,8 +65,27 @@ def headings(lines: list[str], flags: list[bool], level: int) -> list[tuple[int,
     return found
 
 
-def normalize(title: str) -> str:
-    return re.sub(r"[^a-z\u4e00-\u9fff ]", "", title.lower()).strip()
+def section(title: str) -> str | None:
+    title = re.sub(r"[^a-z\u4e00-\u9fff ]", "", plain(title).lower()).strip()
+    return next((key for key, names in SECTIONS.items() if title in names), None)
+
+
+def heading_anchors(lines: list[str], flags: list[bool]) -> dict[int, str]:
+    anchors = {}
+    used = set()
+    for i, line in enumerate(lines):
+        match = HEADING.match(line)
+        if flags[i] or not match:
+            continue
+        slug = re.sub(r"[^\w -]", "", plain(match[2]).lower()).replace(" ", "-")
+        anchor = slug
+        suffix = 0
+        while anchor in used:
+            suffix += 1
+            anchor = f"{slug}-{suffix}"
+        used.add(anchor)
+        anchors[i] = anchor
+    return anchors
 
 
 def check(path: Path) -> list[str]:
@@ -84,11 +99,12 @@ def check(path: Path) -> list[str]:
         return errors
 
     h2 = headings(lines, flags, 2)
-    titles = [normalize(title) for _, title in h2]
+    titles = [section(title) for _, title in h2]
+    anchors = heading_anchors(lines, flags)
 
     start = h1[0][0] + 1
     first = next((i for i in range(start, len(lines)) if not is_chrome(lines[i])), None)
-    if first is None:
+    if first is None or HEADING.match(lines[first]):
         errors.append("H1 之后没有一句话定义")
     else:
         summary = plain(lines[first])
@@ -97,21 +113,36 @@ def check(path: Path) -> list[str]:
         if len(summary) > MAX_SUMMARY:
             errors.append(f"一句话定义 {len(summary)} 字符，上限 {MAX_SUMMARY}")
 
-    if len(lines) > TOC_MIN_LINES and not any("](#" in line for line in lines):
-        errors.append(f"{len(lines)} 行，超过 {TOC_MIN_LINES} 行但没有目录锚点链接")
+    if len(lines) > TOC_MIN_LINES and h2:
+        toc = {
+            unquote(link[1:])
+            for i in range(start, h2[0][0])
+            if not flags[i]
+            for link in LINK.findall(lines[i])
+            if link.startswith("#")
+        }
+        for i, _ in h2:
+            if anchors[i] not in toc:
+                errors.append(f"超过 {TOC_MIN_LINES} 行，目录缺少 #{anchors[i]}")
 
-    for name, aliases in REQUIRED.items():
-        if not any(any(alias in title for alias in aliases) for title in titles):
+    for name in REQUIRED:
+        if name not in titles:
             errors.append(f"缺少必备节：{name}")
-
-    if titles and not any(alias in titles[-1] for alias in REQUIRED["License"]):
+    order = [list(SECTIONS).index(t) for t in titles if t]
+    if order != sorted(order) or len(set(order)) != len(order):
+        errors.append("二级节重复或顺序错误：" + " → ".join(SECTIONS))
+    if titles and titles[-1] != "License":
         errors.append(f"License 必须是最后一个二级节，当前最后是「{h2[-1][1]}」")
 
     for index, line in enumerate(lines):
         if flags[index]:
             continue
         for target in LINK.findall(line):
-            if target.startswith(("http://", "https://", "mailto:", "#", "/")):
+            if target.startswith("#"):
+                if unquote(target[1:]) not in anchors.values():
+                    errors.append(f"无效锚点：{target}")
+                continue
+            if target.startswith(("http://", "https://", "mailto:", "/")):
                 continue
             local = unquote(target.split("#")[0].split("?")[0])
             if not local:
@@ -127,25 +158,36 @@ def check_pair(directory: Path, report: dict[Path, list[str]]) -> None:
     chinese = directory / "README.zh-CN.md"
     if not (english in report and chinese in report):
         return
-    counts = []
+    sections = []
     for path in (english, chinese):
         lines = path.read_text(encoding="utf-8").splitlines()
-        counts.append(len(headings(lines, fenced_flags(lines), 2)))
-    if counts[0] != counts[1]:
-        report[chinese].append(f"双语节数不一致：README.md 有 {counts[0]} 个二级节，本文件有 {counts[1]} 个")
+        sections.append(
+            [section(t) for _, t in headings(lines, fenced_flags(lines), 2)]
+        )
+    if sections[0] != sections[1]:
+        report[chinese].append("双语二级节数量或顺序不一致，请对照 README.md")
 
 
 def main(argv: list[str]) -> int:
-    sys.stdout.reconfigure(encoding="utf-8")
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")
     targets = [Path(arg) for arg in argv] or [Path(".")]
     files: list[Path] = []
+    missing: set[Path] = set()
     for target in targets:
         if target.is_dir():
             files.extend(sorted(target.glob("README*.md")))
+            for name in ("README.md", "README.zh-CN.md"):
+                if not (target / name).is_file():
+                    missing.add(target / name)
         elif target.is_file():
             files.append(target)
         else:
-            print(f"跳过不存在的路径：{target}")
+            missing.add(target)
+    if missing:
+        for path in sorted(missing):
+            print(f"缺少文件：{path}")
+        return 1
     files = list(dict.fromkeys(files))
     if not files:
         print("没有找到 README 文件")

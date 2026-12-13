@@ -21,20 +21,18 @@ SEARCH_BASE = "https://hn.algolia.com/api/v1"
 FIREBASE_BASE = "https://hacker-news.firebaseio.com/v0"
 REQUEST_TIMEOUT_SECONDS = 10
 EXCERPT_MAX_LENGTH = 300
-MAX_FEED_ITEMS = 30
-MAX_SEARCH_ITEMS = 30
+MAX_ITEMS = 30
+DEFAULT_COUNT = 10
 
 
 def print_usage() -> None:
     print(
         "Usage:\n"
-        "  # Search mode\n"
-        "  python hackernews-search.py '{\"query\":\"rust async\",\"count\":5}'\n"
-        "  python hackernews-search.py '{\"query\":\"python\",\"count\":5,\"type\":\"comment\"}'\n"
-        "  # Feed mode\n"
-        "  python hackernews-search.py '{\"mode\":\"top\",\"count\":10}'\n"
-        "  python hackernews-search.py '{\"mode\":\"new\",\"count\":10}'\n"
-        "  python hackernews-search.py '{\"mode\":\"best\",\"count\":10}'\n\n"
+        '  uv run --no-project python scripts/hackernews-search.py \'{"query":"rust async","count":5}\'\n'
+        '  uv run --no-project python scripts/hackernews-search.py \'{"mode":"top"}\'\n'
+        f"  Search: query, type ({', '.join(sorted(VALID_SEARCH_TYPES))}; default story)\n"
+        f"  Feed: mode ({', '.join(sorted(VALID_FEEDS))})\n"
+        f"  count: 1–{MAX_ITEMS}, default {DEFAULT_COUNT}\n"
         "No auth or API key required.\n"
     )
 
@@ -57,13 +55,13 @@ def parse_payload(raw: str) -> Dict[str, Any]:
     return data
 
 
-def parse_count(payload: Dict[str, Any], max_val: int) -> int:
-    raw = payload.get("count", payload.get("Count", 10))
+def parse_count(payload: Dict[str, Any]) -> int:
+    raw = payload.get("count", payload.get("Count", DEFAULT_COUNT))
     try:
         count = int(raw)
     except (TypeError, ValueError):
-        return 10
-    return max(1, min(max_val, count))
+        return DEFAULT_COUNT
+    return max(1, min(MAX_ITEMS, count))
 
 
 def _http_get(url: str) -> Any:
@@ -145,7 +143,9 @@ def search_hn(query: str, count: int, search_type: str) -> Dict[str, Any]:
     data = _http_get(url)
 
     if not isinstance(data, dict):
-        die(f"Unexpected response from Algolia: expected object, got {type(data).__name__}")
+        die(
+            f"Unexpected response from Algolia: expected object, got {type(data).__name__}"
+        )
 
     items = [_build_search_item(hit, search_type) for hit in data.get("hits", [])]
     return {
@@ -200,7 +200,9 @@ def feed_hn(mode: str, count: int) -> Dict[str, Any]:
     ids = _http_get(url)
 
     if not isinstance(ids, list):
-        die(f"Unexpected response from Firebase: expected list, got {type(ids).__name__}")
+        die(
+            f"Unexpected response from Firebase: expected list, got {type(ids).__name__}"
+        )
 
     # 2) 逐个取详情
     items: List[Dict[str, Any]] = []
@@ -219,10 +221,12 @@ def feed_hn(mode: str, count: int) -> Dict[str, Any]:
 
 # ─── Helpers ──────────────────────────────────────────────────────────
 
+
 def _strip_html(text: str) -> str:
     """移除 HTML 标签并解码实体（&amp; &#x27; 等）。"""
     import html as _html
     import re
+
     text = re.sub(r"<[^>]+>", " ", text)
     text = _html.unescape(text)
     return re.sub(r"\s+", " ", text).strip()
@@ -235,6 +239,7 @@ def _truncate(text: str) -> str:
 
 
 # ─── Main ─────────────────────────────────────────────────────────────
+
 
 def main() -> None:
     # Windows 管道输出默认 GBK，强制 UTF-8，避免 JSON 里的中文乱码
@@ -258,11 +263,11 @@ def main() -> None:
     if mode:
         # Feed 模式
         feed_mode = _parse_feed_mode(payload)
-        count = parse_count(payload, MAX_FEED_ITEMS)
+        count = parse_count(payload)
         result = feed_hn(feed_mode, count)
     elif query:
         # 搜索模式
-        count = parse_count(payload, MAX_SEARCH_ITEMS)
+        count = parse_count(payload)
         search_type = _parse_search_type(payload)
         result = search_hn(query, count, search_type)
     else:
