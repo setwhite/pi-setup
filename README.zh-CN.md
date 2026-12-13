@@ -369,7 +369,7 @@ cd ~/.pi/agent/pi-herdr-subagents-lite/profiles && cp examples/worker.md worker.
 cp config/AGENTS.md ~/.pi/agent/AGENTS.md
 ```
 
-内容是中文编程规范，分授权边界、执行边界、工具、决策原则、工程原则、表达规范几节。细则看 [config/AGENTS.md](config/AGENTS.md)，本节不重复。不要就跳过这步。只给某个项目写指令时，把 `AGENTS.md` 放在项目根。pi 从工作目录向上逐级读。
+[config/AGENTS.md](config/AGENTS.md) 规定全局授权、工作与工程原则、工具和表达方式。不要就跳过这步。只给某个项目写指令时，把 `AGENTS.md` 放在项目根。pi 从工作目录向上逐级读。
 
 ### skill
 
@@ -401,15 +401,15 @@ cp -r skills/rules-* ~/.pi/agent/skills/   # 规则 skill，其他 skill 会引�
 | 文档写作 | `docs-maintain` | 手动 | 巡检项目文档与代码注释 |
 | 文档写作 | `docs-readme` | 手动 | 编写或同步中英文 README，并校验结构 |
 | 文档写作 | `docs-article` | 手动 | 写长文：先散收素材，再逐段成形 |
-| 文档写作 | `docs-pr` | 手动 | PR 描述：Summary / Evidence / Merge Danger |
+| 文档写作 | `docs-pr` | 模型 | PR 描述：Summary / Evidence / Merge Danger |
 | 文档写作 | `docs-commit` | 模型 | 写 Conventional Commits 提交信息 |
 | 文档写作 | `docs-glossary` | 模型 | 当场定术语，淘汰同义词 |
 | 学习研究 | `systematic-learning` | 手动 | 体系化学习，输出 Markdown 知识卡片 |
 | 学习研究 | `mineru-ocr` | 模型 | PDF、Office 文档、图片转 Markdown |
-| 元技能 | `create-skills` | 手动 | 创建或优化 skill 的向导 |
+| 元技能 | `create-skills` | 模型 | 创建或优化 skill 的向导 |
 | 元技能 | `correct` | 手动 | 把反复失误固化成架构、类型、lint 或测试约束 |
 
-触发方式对应表里的「触发」列。手动：`SKILL.md` 写了 `disable-model-invocation: true`，只能显式调用。模型：对话中自动加载。
+「模型」表示 pi 把名称和描述提供给模型，由模型按需加载。「手动」表示 `disable-model-invocation: true`，不参与自动选择。两类都能用 `/skill:name` 显式加载。`work` 等流程也可按需读取其他 Skill 的正文。
 
 ### 用链接代替复制（可选）
 
@@ -555,6 +555,7 @@ pi 自身的文档：<https://pi.dev/docs>。
 - 改配置前先在本机跑通，提交时附上 `pi --version` 输出
 - 密钥、token、本机路径不进仓库，一律用占位符
 - 提交信息用 Conventional Commits，一条提交只做一类改动
+- 运行 `uv run --no-project python -B -m unittest discover -s tests`，测试检查脚本，并核对两份 Skill 表与实际触发配置是否一致
 
 ## 许可证
 

@@ -369,7 +369,7 @@ cd ~/.pi/agent/pi-herdr-subagents-lite/profiles && cp examples/worker.md worker.
 cp config/AGENTS.md ~/.pi/agent/AGENTS.md
 ```
 
-The content is a Chinese coding convention split into authorization boundaries, execution boundaries, tools, decision principles, engineering principles, and writing style. Read [config/AGENTS.md](config/AGENTS.md) for the details rather than repeating them here. Skip this step if you do not want it. For project-only instructions, put `AGENTS.md` in the project root; pi reads upward from the working directory.
+[config/AGENTS.md](config/AGENTS.md) defines global permissions, engineering practices, tool choices and response style in Chinese. Skip this step if you do not want it. For project-only instructions, put `AGENTS.md` in the project root; pi reads upward from the working directory.
 
 ### Skills
 
@@ -401,15 +401,15 @@ cp -r skills/rules-* ~/.pi/agent/skills/   # rule skills, referenced by the othe
 | Docs | `docs-maintain` | Manual | Audit project docs and code comments |
 | Docs | `docs-readme` | Manual | Write or sync the English and Chinese README, validate the structure |
 | Docs | `docs-article` | Manual | Long-form writing: gather material first, then shape it paragraph by paragraph |
-| Docs | `docs-pr` | Manual | PR description: Summary / Evidence / Merge Danger |
+| Docs | `docs-pr` | Model | PR description: Summary / Evidence / Merge Danger |
 | Docs | `docs-commit` | Model | Write Conventional Commits messages |
 | Docs | `docs-glossary` | Model | Settle a term on the spot, retire synonyms |
 | Learning | `systematic-learning` | Manual | Systematic learning as Markdown knowledge cards |
 | Learning | `mineru-ocr` | Model | PDF, Office documents and images to Markdown |
-| Meta | `create-skills` | Manual | Wizard for creating or improving a skill |
+| Meta | `create-skills` | Model | Wizard for creating or improving a skill |
 | Meta | `correct` | Manual | Turn a repeated mistake into an architectural, type, lint or test constraint |
 
-The Trigger column maps to the `SKILL.md` frontmatter. Manual means `disable-model-invocation: true`, so the skill only runs when invoked explicitly. Model means it loads on its own during a conversation.
+Model means pi advertises the skill to the model, which can load it for matching requests. Manual means `disable-model-invocation: true` hides it from automatic selection. Use `/skill:name` to load either kind explicitly. A workflow such as `work` can also read another skill's instructions.
 
 ### Link instead of copy (optional)
 
@@ -555,6 +555,7 @@ pi's own documentation: <https://pi.dev/docs>.
 - Run the changed commands on your own machine first, and include `pi --version` output in the PR
 - No secrets, tokens or machine-specific paths in the repository, use placeholders
 - Conventional Commits, one kind of change per commit
+- Run `uv run --no-project python -B -m unittest discover -s tests` to test the checkers and compare both skill tables against the skill metadata
 
 ## License
 
