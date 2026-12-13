@@ -1,5 +1,7 @@
 # pi-setup
 
+[English](README.md) | 简体中文
+
 pi 的安装与配置模板：全局设置、扩展包、AGENTS.md、可选 skill，以及 herdr、yazi、lazygit 的配置。
 
 - [安装](#安装)

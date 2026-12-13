@@ -1,5 +1,7 @@
 # pi-setup
 
+English | [简体中文](README.zh-CN.md)
+
 Install and configuration template for pi: global settings, extension packages, AGENTS.md, and optional skills.
 
 - [Install](#install)
