@@ -1,7 +1,7 @@
 # Skill 验证
 
-1. 在 create-skills 目录运行 `uv run python scripts/validate_skills.py "<目标 skills 根目录>"`，确认零错误
+1. 在本 Skill 目录运行 `uv run --no-project python scripts/validate_skills.py "<目标 skills 根目录>"`。脚本只检查结构、单行字段和引用。改脚本时跑正反例
 2. 新建或调整触发时，每例开独立新会话，查看实际加载记录：
    - 自动：不提示名称。目标请求应加载，措辞相近但意图不同的请求不应加载
-   - 手动：同一请求带 `/skill:<name>` 应加载，不带命令不应加载
+   - 手动：同一请求带 `/skill:<name>` 应加载，不带命令且无上游调度时不应加载
 3. 正文变化时用原问题复测，核对交付结果和保留的约束。多步流程再从中断点续做，确认不重复执行或越过授权

@@ -6,7 +6,7 @@ description: 配置或补齐项目 QA。
 
 # QA
 
-复用项目已有入口、配置和依赖，只补缺项。
+跑 QA 用项目命令。配置时优先复用已有工具，缺项再从下列工具中选。
 
 - Python：
   - 用 `uv run` 依次执行 `ruff check`、`ruff format --check`、`basedpyright`、`pytest`

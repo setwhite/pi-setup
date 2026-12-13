@@ -8,7 +8,6 @@ uv run python scripts/hackernews-search.py '{"query":"python","count":5,"type":"
 uv run python scripts/hackernews-search.py '{"mode":"top","count":10}'
 ```
 
-- 搜索参数：`query` 必填；`count` 取 1 到 30（默认 10）；`type` 取 `story`（默认）、`comment` 或 `all`
-- Feed 参数：`mode` 取 `top`、`new` 或 `best`
-- 接口与回退：搜索走 Algolia API（`https://hn.algolia.com/api/v1/search`）；脚本不可用时回退 Firebase API（`topstories`/`newstories`/`beststories` 与 `item/<id>.json`）
+参数见 `uv run --no-project python scripts/hackernews-search.py --help`。搜索用 Algolia，Feed 用 Firebase。搜索失败时不把热门帖子当作搜索结果。
+
 - 展示：每条列标题、分数、评论数、日期与 HN 链接，末尾附总结果数
