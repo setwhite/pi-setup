@@ -108,10 +108,10 @@ User packages:
 | [`@narumitw/pi-btw`](https://www.npmjs.com/package/@narumitw/pi-btw) | `/btw` 临时侧问。默认不写入主会话 |
 | [`@narumitw/pi-usage`](https://www.npmjs.com/package/@narumitw/pi-usage) | `/usage` 看账号用量与 DeepSeek 余额，`/fast` 切 Codex Fast |
 | [`pi-web-search-lite`](https://www.npmjs.com/package/pi-web-search-lite) | `web_search` 与 `web_fetch`。GitHub 链接走 `gh`，Reddit 链接换成 redlib 域名 |
-| [`pi-todo-lite`](https://www.npmjs.com/package/pi-todo-lite) | `todo` 任务表。显示在输入框上方 |
+| [`pi-todo-lite`](https://www.npmjs.com/package/pi-todo-lite) | `todo` 任务表，显示在角落浮窗。强模型用这个会多出工具调用轮次，在意成本可以不装 |
 | [`pi-ask-question-lite`](https://www.npmjs.com/package/pi-ask-question-lite) | `ask` 提问工具。一次问 1–4 题，每题 2–6 个选项，一键作答，`Esc` 整次中止。无运行时依赖 |
 
-不要的扩展包，删掉 `packages` 里那一行：不装音效就删 `pi-jingle`，不装浏览器就删 `pi-browser-use-lite` 与 `pi-copy-button`，不在 herdr 里跑就删 `pi-herdr-subagents-lite`。
+不要的扩展包，删掉 `packages` 里那一行：不装音效就删 `pi-jingle`，不装浏览器就删 `pi-browser-use-lite` 与 `pi-copy-button`，不在 herdr 里跑就删 `pi-herdr-subagents-lite`，在意成本就删 `pi-todo-lite`。
 
 装过旧模板的机器要先卸掉 `@ssk_dev/rpiv-ask-user-question-lean`，否则两个提问工具会同时出现在工具清单：
 

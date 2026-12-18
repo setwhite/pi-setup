@@ -108,10 +108,10 @@ Extensions installed automatically:
 | [`@narumitw/pi-btw`](https://www.npmjs.com/package/@narumitw/pi-btw) | `/btw` for a side question. Not written to the main session by default |
 | [`@narumitw/pi-usage`](https://www.npmjs.com/package/@narumitw/pi-usage) | `/usage` shows account usage and DeepSeek balance, `/fast` toggles Codex Fast |
 | [`pi-web-search-lite`](https://www.npmjs.com/package/pi-web-search-lite) | `web_search` and `web_fetch`. GitHub links go through `gh`, Reddit links are rewritten to a redlib domain |
-| [`pi-todo-lite`](https://www.npmjs.com/package/pi-todo-lite) | `todo` task list, displayed above the input box |
+| [`pi-todo-lite`](https://www.npmjs.com/package/pi-todo-lite) | `todo` task list in a corner overlay. A strong model spends extra tool-call turns on it; skip it if cost matters |
 | [`pi-ask-question-lite`](https://www.npmjs.com/package/pi-ask-question-lite) | `ask` tool. Asks 1–4 questions with 2–6 options each, one keypress to answer, `Esc` aborts the whole batch. No runtime dependencies |
 
-To drop an extension, delete its line from `packages`: no sound, remove `pi-jingle`; no browser, remove `pi-browser-use-lite` and `pi-copy-button`; not running inside herdr, remove `pi-herdr-subagents-lite`.
+To drop an extension, delete its line from `packages`: no sound, remove `pi-jingle`; no browser, remove `pi-browser-use-lite` and `pi-copy-button`; not running inside herdr, remove `pi-herdr-subagents-lite`; watching cost, remove `pi-todo-lite`.
 
 Machines set up from an older template must remove `@ssk_dev/rpiv-ask-user-question-lean` first, otherwise both question tools show up in the tool list:
 
