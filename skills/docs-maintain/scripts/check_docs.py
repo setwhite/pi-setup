@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import io
 import re
 import sys
@@ -115,7 +116,7 @@ def check_markdown(md_file: Path, root: Path, issues: list[str]) -> None:
             issues.append(f"[link] {rel} 断链 -> {target}")
 
 
-def check_docs(root: Path) -> int:
+def check_docs(root: Path, *, structure_only: bool = False) -> int:
     issues: list[str] = []
     if not root.is_dir():
         print(f"项目目录不存在：{root}")
@@ -128,23 +129,29 @@ def check_docs(root: Path) -> int:
     if docs_dir.is_dir():
         for md in sorted(docs_dir.rglob("*.md")):
             rel = md.relative_to(root)
-            if md.name == "README.md" and md.parent != docs_dir:
+            if not structure_only and md.name == "README.md" and md.parent != docs_dir:
                 issues.append(f"[index] {rel} 无需手动维护子目录 README 索引")
             check_markdown(md, root, issues)
 
-    check_tasks(root, issues)
+    if not structure_only:
+        check_tasks(root, issues)
     if issues:
         print(f"发现 {len(issues)} 项文档问题：")
         for i in issues:
             print(f"  - {i}")
         return 1
 
-    print("文档结构、断链与追踪检查通过。")
+    print("标题和链接检查通过。" if structure_only else "文档结构、断链与追踪检查通过。")
     return 0
 
 
 if __name__ == "__main__":
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8")
-    target_root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path.cwd()
-    raise SystemExit(check_docs(target_root))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", nargs="?", type=Path, default=Path.cwd())
+    parser.add_argument(
+        "--structure-only", action="store_true", help="只查标题和链接，跳过目录索引和任务格式"
+    )
+    args = parser.parse_args()
+    raise SystemExit(check_docs(args.root.resolve(), structure_only=args.structure_only))

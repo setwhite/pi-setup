@@ -1,7 +1,18 @@
-# Skill 验证
+- 合并或下线：旧入口有明确去向，引用、附件和未完任务仍可用
+- 发现：以目标运行时加载的名称、冲突和自动可见列表为准
+- 选择：用独立会话的读取记录判断漏选和误选。区分自动选择与显式调用 `/skill:<name>`
+- 效果：比较有无技能时的表现，见 ../../correct/references/context.md
 
-1. 在本 Skill 目录运行 `uv run --no-project python scripts/validate_skills.py "<目标 skills 根目录>"`。脚本只检查结构、单行字段和引用。改脚本时跑正反例
-2. 新建或调整触发时，每例开独立新会话，查看实际加载记录：
-   - 自动：不提示名称。目标请求应加载，措辞相近但意图不同的请求不应加载
-   - 手动：同一请求带 `/skill:<name>` 应加载，不带命令且无上游调度时不应加载
-3. 正文变化时用原问题复测，核对交付结果和保留的约束。多步流程再从中断点续做，确认不重复执行或越过授权
+各项分别标明通过、失败或未测。
+
+在技能目录检查实际安装布局的结构和引用：
+
+```bash
+uv run --no-project python ./scripts/validate_skills.py "<技能根目录>"
+```
+
+校验器回归测试：
+
+```bash
+uv run --no-project python -B ./scripts/test_validate_skills.py
+```

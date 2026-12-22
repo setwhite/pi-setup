@@ -1,22 +1,18 @@
 ---
 name: docs-maintain
+description: 巡检项目文档，修复过期说明和断链。
 disable-model-invocation: true
-description: 巡检并维护项目文档与代码注释。
 ---
 
-# 文档维护
+- 巡检只报问题。修订时同步相关引用
+- 以目标版本的实际行为为准
+- 示例应能在隔离环境复现
+- 缺少验收证据时保留任务原状
 
-只改 `docs/**`、根目录 `AGENTS.md` 和代码注释。其他根文档与逻辑问题只报告。
-
-在本 Skill 目录运行，传绝对路径：
+在技能目录检查根文档和 docs/ 的标题与链接：
 
 ```bash
-uv run --no-project python scripts/check_docs.py "<项目根目录>"
+uv run --no-project python ./scripts/check_docs.py "<项目根目录绝对路径>" --structure-only
 ```
 
-- 按 `../rules-project-docs/references/todo.md` 核对任务。旧格式只报告，不迁移
-- 对照代码、配置和 `--help` 核实路径、符号、命令和默认值。术语以所属业务域的 GLOSSARY 为准
-- 标出已解决的未决项、多余或过时的注释、可自动检查的规则
-- 修断链、标题层级和已核实的错误。缺验收证据时只报告，不编造证据、不改任务状态
-- 移动、删除、合并、重写章节或扩大范围前，列清单请用户确认。归属见 `../rules-project-docs/SKILL.md`
-- 重跑巡检。分类说明改动、保留原因和遗留项，不另存报告
+沿用 ./references/todo.md 的项目可去掉 --structure-only，检查目录索引、任务绑定和前置关系。

@@ -1,4 +1,4 @@
-"""检查独立安装的 Skill、相对引用和全局规则。"""
+"""检查扁平技能目录、相对引用和全局规则。"""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ MAX_LINES = 200
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 RESOURCE = re.compile(
     r"(?<![\w/.-])((?:\.\./)+(?:[\w.-]+/)*[\w.-]+\.md"
-    r"|(?:references|scripts)/[\w./-]+\.[\w-]+)"
+    r"|(?:\./)?(?:references|scripts)/[\w./-]+\.[\w-]+)"
 )
 
 
@@ -35,6 +35,10 @@ def validate(skills_root: Path) -> int:
     skill_files = sorted(skills_root.glob("*/SKILL.md"))
     if not skill_files:
         print(f"未在 {skills_root} 下找到任何 */SKILL.md")
+        return 1
+
+    if (skills_root / "SKILL.md").is_file():
+        print("技能集合根目录含 SKILL.md，Pi 会跳过子技能。请将根技能移入独立子目录。")
         return 1
 
     skill_names = {sf.parent.name for sf in skill_files}

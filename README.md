@@ -18,7 +18,7 @@ Install and configuration template for pi: global settings, extension packages, 
 pi-setup/
 ├── config/     pi settings, extension configs, herdr / yazi / lazygit configs
 ├── scripts/    scripts that link ~/.pi/agent
-└── skills/     21 skills
+└── skills/     16 skills
 ```
 
 ## Install
@@ -154,7 +154,7 @@ Copy what you need, delete the sections you do not.
 - `settings.json` annotated field by field: models, theme, codemode, compaction, notices
 - 11 extensions installed automatically, each described in the table
 - Windows gaps closed: bash lookup order, git line endings, real symlinks
-- AGENTS.md plus 21 skills covering planning, debugging, review and docs
+- AGENTS.md plus 16 skills covering planning, debugging, review and docs
 - herdr, yazi and lazygit configs with keybindings already bound
 - `scripts/link-agent-resources.sh` links `~/.pi/agent` to the real source, so edits apply immediately
 
@@ -379,39 +379,33 @@ A skill is a directory with a mandatory `SKILL.md` and optional `scripts/` or `r
 
 ```bash
 mkdir -p ~/.pi/agent/skills
-cp -r skills/plan ~/.pi/agent/skills/
-cp -r skills/rules-* ~/.pi/agent/skills/   # rule skills, referenced by the others
+cp -r skills/coding ~/.pi/agent/skills/
 ```
 
-`rules-design`, `rules-project-docs` and `rules-qa` hold architecture, doc ownership and QA rules. Skills such as `plan`, `work` and `audit` load them by relative path, `../rules-design/SKILL.md`; skip those three and the rest lose their rules.
+If you copy only some skills, include the skills they reference by relative path.
 
 `mineru-ocr` also needs an API token: it reads `MINERU_API_TOKEN` first, then `~/.pi/agent/skills/mineru-ocr/token.txt`. Get a token at mineru.net.
 
 | Group | Skill | Trigger | Purpose |
 |-------|-------|---------|---------|
-| Workflow | `work` | Manual | Carry one change from the requirement or the interruption point, loading only the skills the current step needs |
-| Workflow | `plan` | Manual | Clarify the goal, then cut it into independently acceptable changes; ADR, spec and todo detail on demand |
-| Workflow | `research` | Manual | First-hand external facts and option comparison, written to `docs/research/` |
-| Workflow | `coding` | Manual | Pick up a todo, vertical-slice TDD, run QA before wrapping up |
-| Workflow | `debug` | Manual | Hard bugs: reproduce, bisect, fix the root cause, add a regression test |
-| Workflow | `benchmark` | Manual | Check benchmarks and performance numbers: bottleneck, physical limit, reproducibility |
-| Workflow | `review` | Model | Static review of a diff or a PR: broken contracts and counterexamples, no rerun |
-| Workflow | `audit` | Manual | Independent acceptance in a subagent: run each AC, reproduce defects, mark unproven premises |
-| Rules | `rules-design` | Manual | Architecture and design: module boundaries, public interfaces, concurrency isolation |
-| Rules | `rules-project-docs` | Manual | Doc ownership: what goes where under `docs/`, one fact stored once |
-| Rules | `rules-qa` | Manual | Project QA commands for Python and Node |
-| Docs | `docs-maintain` | Manual | Audit project docs and code comments |
-| Docs | `docs-readme` | Manual | Write or sync the English and Chinese README, validate the structure |
-| Docs | `docs-article` | Manual | Long-form writing: gather material first, then shape it paragraph by paragraph |
-| Docs | `docs-pr` | Model | PR description: Summary / Evidence / Merge Danger |
-| Docs | `docs-commit` | Model | Write Conventional Commits messages |
-| Docs | `docs-glossary` | Model | Settle a term on the spot, retire synonyms |
-| Learning | `systematic-learning` | Manual | Systematic learning as Markdown knowledge cards |
-| Learning | `mineru-ocr` | Model | PDF, Office documents and images to Markdown |
-| Meta | `create-skills` | Model | Wizard for creating or improving a skill |
-| Meta | `correct` | Manual | Turn a repeated mistake into an architectural, type, lint or test constraint |
+| Workflow | `plan` | Manual | Compare approaches and plan migrations or incremental delivery |
+| Workflow | `sharpen` | Manual | Turn a vague request into a task with testable acceptance criteria |
+| Workflow | `research` | Manual | Verify external facts and compare technical options |
+| Workflow | `coding` | Manual | Reproduce bugs and verify fixes or equivalent behavior after refactoring |
+| Workflow | `benchmark` | Model | Verify performance gains, evaluation scores or rankings |
+| Workflow | `review` | Model | Review code or PRs for defects and regressions without making changes |
+| Workflow | `audit` | Manual | Independently verify deliverables against the original requirements |
+| Rules | `rules-design` | Manual | Evaluate module boundaries and abstractions |
+| Docs | `docs-maintain` | Manual | Check project docs and fix stale instructions or broken links |
+| Docs | `docs-readme` | Manual | Verify that new users can follow the README to first use |
+| Docs | `docs-pr` | Model | Draft or revise a PR title and body from the branch diff |
+| Docs | `docs-commit` | Model | Draft a commit message or commit selected changes |
+| Docs | `docs-glossary` | Manual | Distinguish business concepts and maintain a glossary |
+| Learning | `mineru-ocr` | Manual | Convert PDFs, Office files and images to Markdown |
+| Meta | `create-skills` | Model | Create, merge, simplify or validate skills |
+| Meta | `correct` | Manual | Investigate recurring errors and improve checks or agent instructions |
 
-Model means pi advertises the skill to the model, which can load it for matching requests. Manual means `disable-model-invocation: true` hides it from automatic selection. Use `/skill:name` to load either kind explicitly. A workflow such as `work` can also read another skill's instructions.
+Model means pi advertises the skill to the model, which can load it for matching requests. Manual means `disable-model-invocation: true` hides it from automatic selection. Use `/skill:name` to load either kind explicitly.
 
 ### Link instead of copy (optional)
 
@@ -547,7 +541,7 @@ Reopen the terminal to apply.
 | [`config/pi-web-search-lite/`](config/pi-web-search-lite/) | Search handlers and API keys |
 | [`config/herdr/`](config/herdr/), [`config/yazi/`](config/yazi/), [`config/lazygit/`](config/lazygit/) | Terminal tool configs |
 | [`config/sounds/`](config/sounds/) | Task completion sound |
-| [`skills/`](skills/) | 21 skills, one row each in the table above |
+| [`skills/`](skills/) | 16 skills, one row each in the table above |
 | [`scripts/`](scripts/) | bash and PowerShell scripts that link `~/.pi/agent` |
 
 pi's own documentation: <https://pi.dev/docs>.

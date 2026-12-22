@@ -18,7 +18,7 @@ pi 的安装与配置模板：全局设置、扩展包、AGENTS.md、可选 skil
 pi-setup/
 ├── config/     pi 设置、扩展配置、herdr、yazi、lazygit 配置
 ├── scripts/    链接 ~/.pi/agent 的脚本
-└── skills/     21 个 skill
+└── skills/     16 个 skill
 ```
 
 ## 安装
@@ -154,7 +154,7 @@ pi 装完是空的：扩展包要自己挑，字段要自己查，Windows 上还
 - `settings.json` 逐字段带注释，模型、主题、codemode、压缩、通知全覆盖
 - 11 个扩展包自动安装，表格写清各自干什么，不需要的删一行
 - Windows 三处坑已补齐：bash 查找顺序、git 换行符、真符号链接
-- AGENTS.md 加 21 个 skill，含规划、调试、审查、验收、文档流程
+- AGENTS.md 加 16 个 skill，含规划、调试、审查、验收、文档流程
 - herdr、yazi、lazygit 配置随仓库带，键位已绑好
 - `scripts/link-agent-resources.sh` 把 `~/.pi/agent` 链接到真源，改完即生效
 
@@ -379,39 +379,33 @@ cp config/AGENTS.md ~/.pi/agent/AGENTS.md
 
 ```bash
 mkdir -p ~/.pi/agent/skills
-cp -r skills/plan ~/.pi/agent/skills/
-cp -r skills/rules-* ~/.pi/agent/skills/   # 规则 skill，其他 skill 会引用
+cp -r skills/coding ~/.pi/agent/skills/
 ```
 
-`rules-design`、`rules-project-docs`、`rules-qa` 分别放架构、文档归属与 QA 规则。`plan`、`work`、`audit` 等 skill 用相对路径（`../rules-design/SKILL.md`）读取它们。漏复制这几个，那些 skill 就缺规则。
+只复制部分技能时，也要复制它们通过相对路径引用的技能。
 
 `mineru-ocr` 还要 API token：优先读环境变量 `MINERU_API_TOKEN`，未设置时读 `~/.pi/agent/skills/mineru-ocr/token.txt`。token 在 mineru.net 申请。
 
 | 分类 | skill | 触发 | 用途 |
 |------|-------|------|------|
-| 开发流程 | `work` | 手动 | 从需求或中断点推进一项改动，走到哪步只读那步的 skill |
-| 开发流程 | `plan` | 手动 | 明确目标并拆成可独立验收的改动，ADR、spec、todo 细节按需读取 |
-| 开发流程 | `research` | 手动 | 找一手外部事实、比较选型，写 `docs/research/` |
-| 开发流程 | `coding` | 手动 | 领 todo，垂直切片 TDD，收尾前跑 QA |
-| 开发流程 | `debug` | 手动 | 难 Bug：复现、二分隔离、根因修复与回归测试 |
-| 开发流程 | `benchmark` | 手动 | 核验基准测试与性能数字：瓶颈、物理上限、复现性 |
-| 开发流程 | `review` | 模型 | 静态审查 diff 或 PR：找契约破坏与反例，不重复实跑 |
-| 开发流程 | `audit` | 手动 | 子代理独立验收：逐条实跑 AC、复现缺陷、标注未证实前提 |
-| 规则 | `rules-design` | 手动 | 架构与设计：模块边界、公开接口、并发隔离 |
-| 规则 | `rules-project-docs` | 手动 | 项目文档归属：`docs/` 目录分工，同一事实只存一处 |
-| 规则 | `rules-qa` | 手动 | 项目 QA 命令：Python 与 Node 的检查项 |
-| 文档写作 | `docs-maintain` | 手动 | 巡检项目文档与代码注释 |
-| 文档写作 | `docs-readme` | 手动 | 编写或同步中英文 README，并校验结构 |
-| 文档写作 | `docs-article` | 手动 | 写长文：先散收素材，再逐段成形 |
-| 文档写作 | `docs-pr` | 模型 | PR 描述：Summary / Evidence / Merge Danger |
-| 文档写作 | `docs-commit` | 模型 | 写 Conventional Commits 提交信息 |
-| 文档写作 | `docs-glossary` | 模型 | 当场定术语，淘汰同义词 |
-| 学习研究 | `systematic-learning` | 手动 | 体系化学习，输出 Markdown 知识卡片 |
-| 学习研究 | `mineru-ocr` | 模型 | PDF、Office 文档、图片转 Markdown |
-| 元技能 | `create-skills` | 模型 | 创建或优化 skill 的向导 |
-| 元技能 | `correct` | 手动 | 把反复失误固化成架构、类型、lint 或测试约束 |
+| 开发流程 | `plan` | 手动 | 比较实施方案，规划迁移或分批交付 |
+| 开发流程 | `sharpen` | 手动 | 把模糊请求改成能验收的任务说明 |
+| 开发流程 | `research` | 手动 | 核实外部事实，比较技术选型 |
+| 开发流程 | `coding` | 手动 | 复现故障、验证修复或重构等价性 |
+| 开发流程 | `benchmark` | 模型 | 核验性能提升、评测分数或方案排名 |
+| 开发流程 | `review` | 模型 | 只读审查代码或 PR，定位缺陷和回归 |
+| 开发流程 | `audit` | 手动 | 独立验收交付物，实测是否满足原始要求 |
+| 规则 | `rules-design` | 手动 | 划分业务模块，评估模块边界和抽象是否合适 |
+| 文档写作 | `docs-maintain` | 手动 | 巡检项目文档，修复过期说明和断链 |
+| 文档写作 | `docs-readme` | 手动 | 验证 README 能否让新用户完成首次使用 |
+| 文档写作 | `docs-pr` | 模型 | 依据分支差异起草或改写 PR 标题和正文 |
+| 文档写作 | `docs-commit` | 模型 | 起草提交信息或提交指定改动 |
+| 文档写作 | `docs-glossary` | 手动 | 区分容易混淆的业务概念，维护术语表 |
+| 学习研究 | `mineru-ocr` | 手动 | 用 MinerU 把 PDF、Office 文件或图片转为 Markdown |
+| 元技能 | `create-skills` | 模型 | 创建、合并、精简或验证 Agent Skill |
+| 元技能 | `correct` | 手动 | 排查反复出现的错误，改进工程检查或 Agent 指令 |
 
-「模型」表示 pi 把名称和描述提供给模型，由模型按需加载。「手动」表示 `disable-model-invocation: true`，不参与自动选择。两类都能用 `/skill:name` 显式加载。`work` 等流程也可按需读取其他 Skill 的正文。
+「模型」表示 pi 把名称和描述提供给模型，由模型按需加载。「手动」表示 `disable-model-invocation: true`，不参与自动选择。两类都能用 `/skill:name` 显式加载。
 
 ### 用链接代替复制（可选）
 
@@ -547,7 +541,7 @@ echo 'export MSYS="winsymlinks:nativestrict${MSYS:+,$MSYS}"' >> ~/.bashrc
 | [`config/pi-web-search-lite/`](config/pi-web-search-lite/) | 搜索 handler 与 API key |
 | [`config/herdr/`](config/herdr/)、[`config/yazi/`](config/yazi/)、[`config/lazygit/`](config/lazygit/) | 终端工具配置 |
 | [`config/sounds/`](config/sounds/) | 任务完成提示音 |
-| [`skills/`](skills/) | 21 个 skill，逐个见上表 |
+| [`skills/`](skills/) | 16 个 skill，逐个见上表 |
 | [`scripts/`](scripts/) | 链接 `~/.pi/agent` 的 bash 与 PowerShell 脚本 |
 
 pi 自身的文档：<https://pi.dev/docs>。
