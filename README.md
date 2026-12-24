@@ -18,7 +18,7 @@ Install and configuration template for pi: global settings, extension packages, 
 pi-setup/
 ├── config/     pi settings, extension configs, herdr / yazi / lazygit configs
 ├── scripts/    scripts that link ~/.pi/agent
-└── skills/     16 skills
+└── skills/     6 skills
 ```
 
 ## Install
@@ -154,7 +154,7 @@ Copy what you need, delete the sections you do not.
 - `settings.json` annotated field by field: models, theme, codemode, compaction, notices
 - 11 extensions installed automatically, each described in the table
 - Windows gaps closed: bash lookup order, git line endings, real symlinks
-- AGENTS.md plus 16 skills covering planning, debugging, review and docs
+- AGENTS.md plus 6 skills covering review, verification, task notes and OCR
 - herdr, yazi and lazygit configs with keybindings already bound
 - `scripts/link-agent-resources.sh` links `~/.pi/agent` to the real source, so edits apply immediately
 
@@ -379,31 +379,19 @@ A skill is a directory with a mandatory `SKILL.md` and optional `scripts/` or `r
 
 ```bash
 mkdir -p ~/.pi/agent/skills
-cp -r skills/coding ~/.pi/agent/skills/
+cp -r skills/review ~/.pi/agent/skills/
 ```
-
-If you copy only some skills, include the skills they reference by relative path.
 
 `mineru-ocr` also needs an API token: it reads `MINERU_API_TOKEN` first, then `~/.pi/agent/skills/mineru-ocr/token.txt`. Get a token at mineru.net.
 
 | Group | Skill | Trigger | Purpose |
 |-------|-------|---------|---------|
-| Workflow | `plan` | Manual | Compare approaches and plan migrations or incremental delivery |
-| Workflow | `sharpen` | Manual | Turn a vague request into a task with testable acceptance criteria |
-| Workflow | `research` | Manual | Verify external facts and compare technical options |
-| Workflow | `coding` | Manual | Reproduce bugs and verify fixes or equivalent behavior after refactoring |
-| Workflow | `benchmark` | Model | Verify performance gains, evaluation scores or rankings |
-| Workflow | `review` | Model | Review code or PRs for defects and regressions without making changes |
+| Workflow | `benchmark` | Model | Measure or verify performance gains, evaluation scores and option rankings |
+| Workflow | `review` | Model | Review code, commits or PRs for defects and regressions without making changes |
 | Workflow | `audit` | Manual | Independently verify deliverables against the original requirements |
-| Rules | `rules-design` | Manual | Evaluate module boundaries and abstractions |
-| Docs | `docs-maintain` | Manual | Check project docs and fix stale instructions or broken links |
-| Docs | `docs-readme` | Manual | Verify that new users can follow the README to first use |
-| Docs | `docs-pr` | Model | Draft or revise a PR title and body from the branch diff |
-| Docs | `docs-commit` | Model | Draft a commit message or commit selected changes |
-| Docs | `docs-glossary` | Manual | Distinguish business concepts and maintain a glossary |
-| Learning | `mineru-ocr` | Manual | Convert PDFs, Office files and images to Markdown |
-| Meta | `create-skills` | Model | Create, merge, simplify or validate skills |
-| Meta | `correct` | Manual | Investigate recurring errors and improve checks or agent instructions |
+| Workflow | `brief` | Manual | Turn an idea into a self-contained task request for a new session |
+| Tools | `mineru-ocr` | Model | Convert PDFs, Office files and images to Markdown with MinerU |
+| Meta | `create-skill` | Manual | Create, tidy or troubleshoot Pi skills |
 
 Model means pi advertises the skill to the model, which can load it for matching requests. Manual means `disable-model-invocation: true` hides it from automatic selection. Use `/skill:name` to load either kind explicitly.
 
@@ -541,7 +529,7 @@ Reopen the terminal to apply.
 | [`config/pi-web-search-lite/`](config/pi-web-search-lite/) | Search handlers and API keys |
 | [`config/herdr/`](config/herdr/), [`config/yazi/`](config/yazi/), [`config/lazygit/`](config/lazygit/) | Terminal tool configs |
 | [`config/sounds/`](config/sounds/) | Task completion sound |
-| [`skills/`](skills/) | 16 skills, one row each in the table above |
+| [`skills/`](skills/) | 6 skills, one row each in the table above |
 | [`scripts/`](scripts/) | bash and PowerShell scripts that link `~/.pi/agent` |
 
 pi's own documentation: <https://pi.dev/docs>.
@@ -551,7 +539,7 @@ pi's own documentation: <https://pi.dev/docs>.
 - Run the changed commands on your own machine first, and include `pi --version` output in the PR
 - No secrets, tokens or machine-specific paths in the repository, use placeholders
 - Conventional Commits, one kind of change per commit
-- Run `uv run --no-project python -B -m unittest discover -s tests` to test the checkers and compare both skill tables against the skill metadata
+- Run `uv run --no-project python -B -m unittest discover -s tests` to compare both skill tables against the skill metadata
 
 ## License
 
