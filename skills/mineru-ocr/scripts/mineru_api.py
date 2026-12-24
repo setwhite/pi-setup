@@ -42,9 +42,10 @@ def headers(token: str) -> dict[str, str]:
 
 
 def call(method: str, url: str, **kwargs: object) -> dict:
-    """发送请求并返回 data 字段；429 与 5xx 重试，其余错误直接抛出。"""
+    """只重试查询。提交超时不代表服务端未受理。"""
+    attempts = RETRY_ATTEMPTS if method == "GET" else 1
     last_error = ""
-    for attempt in range(1, RETRY_ATTEMPTS + 1):
+    for attempt in range(1, attempts + 1):
         try:
             resp = requests.request(method, url, timeout=HTTP_TIMEOUT_SECONDS, **kwargs)
         except requests.RequestException as err:
@@ -60,7 +61,7 @@ def call(method: str, url: str, **kwargs: object) -> dict:
                         f"trace_id={payload.get('trace_id')}"
                     )
                 return payload["data"]
-        if attempt < RETRY_ATTEMPTS:
+        if attempt < attempts:
             time.sleep(POLL_INTERVAL_SECONDS * attempt)
     raise RuntimeError(f"请求失败 {method} {url}: {last_error}")
 
