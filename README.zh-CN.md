@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-pi 的安装与配置模板：全局设置、扩展包、AGENTS.md、可选 skill，以及 herdr、yazi、lazygit 的配置。
+pi 的安装与配置模板：全局设置、扩展包、AGENTS.md、可选技能、提示模板，以及 herdr、yazi、lazygit 的配置。
 
 - [安装](#安装)
 - [快速开始](#快速开始)
@@ -17,8 +17,9 @@ pi 的安装与配置模板：全局设置、扩展包、AGENTS.md、可选 skil
 ```console
 pi-setup/
 ├── config/     pi 设置、扩展配置、herdr、yazi、lazygit 配置
-├── scripts/    链接 ~/.pi/agent 的脚本
-└── skills/     6 个 skill
+├── prompts/    /brief 和 /audit 提示模板
+├── scripts/    资源链接与指令盲评工具
+└── skills/     7 个 skill
 ```
 
 ## 安装
@@ -127,7 +128,7 @@ pi remove npm:pi-observational-memory
 
 ### 装完之后自己补
 
-下面这些事脚本搞不定，装完逐条处理：
+安装后按需设置以下项目：
 
 | 优先级 | 事项 | 位置 |
 |--------|------|------|
@@ -137,7 +138,9 @@ pi remove npm:pi-observational-memory
 | 推荐 | pi-blackhole 阈值与 worker 模型 | `~/.pi/agent/pi-blackhole/pi-blackhole-config.json` |
 | 推荐 | 按模型设思考等级 | `~/.pi/agent/settings.json` 的 `modelThinkingLevels` |
 | 可选 | `shellPath` | `~/.pi/agent/settings.json` |
-| 可选 | AGENTS.md | `~/.pi/agent/AGENTS.md` |
+| 可选 | 全局指令 | `~/.pi/agent/AGENTS.md` |
+| 可选 | 按需加载的技能 | `~/.pi/agent/skills/` |
+| 可选 | `/brief`、`/audit` 提示模板 | `~/.pi/agent/prompts/` |
 | 可选 | 提示音 | `~/.pi/agent/settings.json` 的 `sounds` |
 | 可选 | herdr、yazi、lazygit 配置，替换 `<your-editor>` | `config/herdr/`、`config/yazi/`、`config/lazygit/` |
 
@@ -145,7 +148,7 @@ pi remove npm:pi-observational-memory
 
 pi 装完是空的：扩展包要自己挑，字段要自己查，Windows 上还要先修 bash、符号链接与换行符。
 
-这份模板把踩过的坑固定成可复制的文件：一份跑通的 `settings.json`、一组配合得上的扩展包、AGENTS.md 与 skill、三套终端工具配置。
+这份模板把踩过的坑固定成可复制的文件：一份跑通的 `settings.json`、一组配合得上的扩展包、AGENTS.md、技能、提示模板和三套终端工具配置。
 
 抄完就能用，用不上的按节删掉。
 
@@ -154,9 +157,9 @@ pi 装完是空的：扩展包要自己挑，字段要自己查，Windows 上还
 - `settings.json` 逐字段带注释，模型、主题、codemode、压缩、通知全覆盖
 - 11 个扩展包自动安装，表格写清各自干什么，不需要的删一行
 - Windows 三处坑已补齐：bash 查找顺序、git 换行符、真符号链接
-- AGENTS.md 加 6 个 skill，含审查、验收、任务说明与 OCR
+- AGENTS.md、按需加载的技能和用于独立探索、验收的提示模板
 - herdr、yazi、lazygit 配置随仓库带，键位已绑好
-- `scripts/link-agent-resources.sh` 把 `~/.pi/agent` 链接到真源，改完即生效
+- Bash 和 PowerShell 脚本链接全局指令、技能和可选的提示模板，不替换整个 `~/.pi/agent/`
 
 ## 用法
 
@@ -177,7 +180,9 @@ pi 装完是空的：扩展包要自己挑，字段要自己查，Windows 上还
 | `/blackhole settings` | 调压缩模式、阈值、记忆开关 |
 | `/context usage` | 看上下文占用 |
 | `/usage` | 看账号用量与 DeepSeek 余额 |
-| `bash scripts/link-agent-resources.sh -n` | 预演把 `~/.pi/agent` 链接到本仓库 |
+| `/brief [任务范围]` | 提取任务，交给新会话独立求解（需安装模板） |
+| `/audit [要求和交付物的位置]` | 验收结果，不修改交付物（需安装模板） |
+| `bash scripts/link-agent-resources.sh --prompts -n` | 预览指令、技能和提示模板的链接 |
 
 `pi uninstall` 是 `pi remove` 的别名，`pi update --self` 是 `pi update` 的别名。
 
@@ -367,43 +372,66 @@ cd ~/.pi/agent/pi-herdr-subagents-lite/profiles && cp examples/worker.md worker.
 
 ### AGENTS.md
 
+[config/AGENTS.md](config/AGENTS.md) 常驻上下文，规定决策权、工程取舍、授权边界和个人偏好。项目特有的约定写在项目自己的 `AGENTS.md` 里。
+
 ```bash
 cp config/AGENTS.md ~/.pi/agent/AGENTS.md
 ```
 
-[config/AGENTS.md](config/AGENTS.md) 规定全局授权、工作与工程原则、工具和表达方式。不要就跳过这步。只给某个项目写指令时，把 `AGENTS.md` 放在项目根。pi 从工作目录向上逐级读。
+### 技能
 
-### skill
+按当前要解决的问题选用，不是一套依次执行的流程。pi 把技能名和描述提供给模型，由模型按需读取正文。也可以用 `/skill:名称` 显式调用。
 
-每个 skill 是一个目录，目录里必须有 `SKILL.md`，可以再带 `scripts/`、`references/`。把要用的目录复制到 `~/.pi/agent/skills/`：
+| 当前的问题 | 技能 | 触发 | 用途 |
+|------------|------|------|------|
+| 漏掉了什么？ | `discover` | 模型 | 从真实任务、绕行和被放弃的操作中发现值得解决的问题 |
+| 为什么会这样？ | `diagnose` | 模型 | 对照正常和异常情况，区分根因、诱因和症状 |
+| 别人怎么解决？ | `research` | 模型 | 寻找跨领域先例，核对原始证据与适用条件 |
+| 能否换种做法？ | `design` | 模型 | 从目标重新设计，判断哪些工作可以替代、合并或省掉 |
+| 改善可靠吗？ | `benchmark` | 模型 | 设计对照实验，判断收益、代价和泛化范围 |
+| 改动会破坏什么？ | `review` | 模型 | 审查代码、提交或 PR，找出可触发的缺陷 |
+| 如何提取文档？ | `mineru-ocr` | 模型 | 用 MinerU 在线把 PDF、Office 文档或图片转为 Markdown |
+
+复制需要的整个目录，连同其中的脚本或资料。比如只装 `design`：
 
 ```bash
 mkdir -p ~/.pi/agent/skills
-cp -r skills/review ~/.pi/agent/skills/
+cp -r skills/design ~/.pi/agent/skills/
 ```
 
-`mineru-ocr` 还要 API token：优先读环境变量 `MINERU_API_TOKEN`，未设置时读 `~/.pi/agent/skills/mineru-ocr/token.txt`。token 在 mineru.net 申请。
+`mineru-ocr` 还需要在 mineru.net 申请 API token。脚本优先读 `MINERU_API_TOKEN`，其次读 `~/.pi/agent/skills/mineru-ocr/token.txt`。
 
-| 分类 | skill | 触发 | 用途 |
-|------|-------|------|------|
-| 开发流程 | `benchmark` | 模型 | 实测或复核性能提升、评测分数和方案排名 |
-| 开发流程 | `review` | 模型 | 审查代码、提交或 PR，找出缺陷和回归 |
-| 开发流程 | `audit` | 手动 | 按原始要求独立验收交付物 |
-| 开发流程 | `brief` | 手动 | 把想法整理成可交给新会话的任务说明 |
-| 工具 | `mineru-ocr` | 模型 | 用 MinerU 在线把 PDF、Office 文件或图片转为 Markdown |
-| 元技能 | `create-skill` | 手动 | 创建、整理或排查 Pi 技能 |
+### 提示模板
 
-「模型」表示 pi 把名称和描述提供给模型，由模型按需加载。「手动」表示 `disable-model-invocation: true`，不参与自动选择。两类都能用 `/skill:name` 显式加载。
+模板由用户显式调用。把需要的文件放进 `~/.pi/agent/prompts/`，运行 `/reload`。
+
+```bash
+mkdir -p ~/.pi/agent/prompts
+cp -i prompts/brief.md prompts/audit.md ~/.pi/agent/prompts/
+```
+
+- **换个思路**：原始需求清楚时，直接用 `/new` 开新会话，重发原话。需求散在多轮对话里时，先用 `/brief` 提取任务，再用 `/copy` 复制，开新会话粘贴。
+- **独立验收**：在未参与实现的新会话里用 `/audit 原始要求的位置 交付物的位置`。只给复现所需的材料，不带开发者结论。
+
+模板不会清空对话。`/new` 也不会隔离工作区、项目指令或扩展注入的记忆。
+
+从旧版迁移：`brief`、`audit` 从技能改为同名模板，取消 `create-skill`。手动复制过旧版时，按需移走这三个旧技能目录。比较两版指令可单独用[盲评脚本](scripts/blind.md)。
 
 ### 用链接代替复制（可选）
 
-只在作者本机用，不是推荐做法。前面两节的复制方式更适合大多数人，本地和仓库各一份，互不影响。
+复制后，本机配置与仓库互不影响。使用符号链接时，两处共用同一份文件。在本机编辑会改动仓库，切换分支或拉取更新也会改变本机可用的资源。
 
-链接方式让真源目录成为唯一副本。本地 `~/.pi/agent/AGENTS.md` 与 `skills/` 都是指向真源的符号链接，改 skill 直接落进真源，`git status` 立刻能看到，不必手工同步两份。
+| 本机链接 | 仓库中的目标 | 启用方式 |
+|----------|--------------|----------|
+| `~/.pi/agent/AGENTS.md` | `config/AGENTS.md` | 默认 |
+| `~/.pi/agent/skills/` | `skills/` | 默认 |
+| `~/.pi/agent/prompts/` | `prompts/` | Bash 加 `--prompts`，PowerShell 加 `-Prompts` |
+
+脚本链接整个目录，不合并文件。想保留其他本地模板时，按上一节单独复制。已有前两个链接时，重跑下面的命令即可补上 `prompts/`。
 
 ```bash
-bash scripts/link-agent-resources.sh -n   # 先看会做什么
-bash scripts/link-agent-resources.sh      # 把 ~/.pi/agent 链接到本仓库
+bash scripts/link-agent-resources.sh --prompts -n  # 预览
+bash scripts/link-agent-resources.sh --prompts     # 创建链接
 ```
 
 本地目录和真源都能换，不限于 pi 和本仓库：
@@ -414,14 +442,16 @@ bash scripts/link-agent-resources.sh \
   -s /path/to/source-repo
 ```
 
-Windows 原生 PowerShell 用同一目录下的 `.ps1`，参数同名：
+Windows 原生 PowerShell：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\link-agent-resources.ps1 -DryRun
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\link-agent-resources.ps1 -Local D:\work\agent -Source D:\work\pi-setup
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\link-agent-resources.ps1 -Prompts -DryRun
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\link-agent-resources.ps1 -Prompts
 ```
 
-脚本约定真源里 `AGENTS.md` 在根目录或 `config/` 下，`skills/` 在根目录。被替换的实体文件与目录移到 `<local 同级>/<local 名字>.backup-<时间戳>/`。重复执行会跳过已建好的链接。
+自定义真源时，`AGENTS.md` 可放在根目录或 `config/` 下。`skills/` 和可选的 `prompts/` 放在根目录。PowerShell 用 `-Local` 和 `-Source` 指定路径。
+
+脚本跳过已指向目标的链接，把要替换的实体文件或目录备份到本地目录旁的 `<目录名>.backup-<时间戳>/`。创建链接或更新资源后，在已打开的 pi 会话里运行 `/reload`。
 
 注意：
 
@@ -529,17 +559,20 @@ echo 'export MSYS="winsymlinks:nativestrict${MSYS:+,$MSYS}"' >> ~/.bashrc
 | [`config/pi-web-search-lite/`](config/pi-web-search-lite/) | 搜索 handler 与 API key |
 | [`config/herdr/`](config/herdr/)、[`config/yazi/`](config/yazi/)、[`config/lazygit/`](config/lazygit/) | 终端工具配置 |
 | [`config/sounds/`](config/sounds/) | 任务完成提示音 |
-| [`skills/`](skills/) | 6 个 skill，逐个见上表 |
-| [`scripts/`](scripts/) | 链接 `~/.pi/agent` 的 bash 与 PowerShell 脚本 |
+| [`skills/`](skills/) | 按任务加载的技能 |
+| [`prompts/`](prompts/) | 独立交接与验收模板 |
+| [`scripts/`](scripts/) | 资源链接脚本和[指令盲评工具](scripts/blind.md) |
 
 pi 自身的文档：<https://pi.dev/docs>。
 
 ## 参与贡献
 
+新增指令前，先看真实任务中反复缺少什么。缺知识补资料，缺操作配工具，缺反馈做检查。重复的请求写成模板；需要模型按任务选择的专业判断才写成技能。
+
 - 改配置前先在本机跑通，提交时附上 `pi --version` 输出
 - 密钥、token、本机路径不进仓库，一律用占位符
 - 提交信息用 Conventional Commits，一条提交只做一类改动
-- 运行 `uv run --no-project python -B -m unittest discover -s tests`，核对两份 Skill 表与实际触发配置是否一致
+- 运行 `uv run --no-project python -B -m unittest discover -s tests`，检查两份技能表和盲评脚本。测试不调用模型。
 
 ## 许可证
 

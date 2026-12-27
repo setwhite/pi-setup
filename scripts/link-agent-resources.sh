@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 把本地 agent 目录里的 AGENTS.md 和 skills 换成指向真源目录的符号链接。
+# 链接 AGENTS.md 和 skills。显式指定 --prompts 时也链接提示模板目录。
 # 真源内容留在原地，本地只留链接，改动直接落进真源。
 set -euo pipefail
 
@@ -10,23 +10,26 @@ fi
 
 local_dir="${HOME}/.pi/agent"
 source_dir=""
+link_prompts=0
 dry_run=0
 
 usage() {
   cat <<'EOF'
-用法: scripts/link-agent-resources.sh [-l DIR] [-s DIR] [-n]
+用法: scripts/link-agent-resources.sh [-l DIR] [-s DIR] [--prompts] [-n]
 
 把本地 agent 目录里的 AGENTS.md 与 skills 换成指向真源目录的符号链接。
 
 选项:
   -l, --local DIR   本地 agent 目录，默认 ~/.pi/agent
   -s, --source DIR  真源目录，默认脚本所在仓库根
+      --prompts     一并链接整个 prompts 目录，不合并已有模板
   -n, --dry-run     只打印将要执行的操作
   -h, --help        显示本帮助
 
 真源约定:
   AGENTS.md 放在 <source>/AGENTS.md 或 <source>/config/AGENTS.md
   skills 目录放在 <source>/skills
+  指定 --prompts 时，模板目录放在 <source>/prompts
 
 被替换的实体文件与目录移到 <local 同级>/<local 名字>.backup-<时间戳>/。
 EOF
@@ -48,6 +51,10 @@ while [ $# -gt 0 ]; do
       [ -n "${2:-}" ] || die "$1 需要一个目录参数"
       source_dir="$2"
       shift 2
+      ;;
+    --prompts)
+      link_prompts=1
+      shift
       ;;
     -n | --dry-run)
       dry_run=1
@@ -95,6 +102,9 @@ done
 
 skills_target="$source_dir/skills"
 [ -d "$skills_target" ] || die "在 $source_dir 下找不到 skills 目录"
+if [ "$link_prompts" = 1 ] && [ ! -d "$source_dir/prompts" ]; then
+  die "在 $source_dir 下找不到 prompts 目录"
+fi
 
 backup_dir=""
 
@@ -161,6 +171,9 @@ link_resource() {
 
 link_resource "AGENTS.md" "$local_dir/AGENTS.md" "$agents_target"
 link_resource "skills" "$local_dir/skills" "$skills_target"
+if [ "$link_prompts" = 1 ]; then
+  link_resource "prompts" "$local_dir/prompts" "$source_dir/prompts"
+fi
 
 if [ "$dry_run" = 1 ]; then
   echo "dry-run 结束，未做任何改动。真源: $source_dir，本地: $local_dir"

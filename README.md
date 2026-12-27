@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Install and configuration template for pi: global settings, extension packages, AGENTS.md, and optional skills.
+Install and configuration template for pi: global settings, extension packages, AGENTS.md, optional skills and prompt templates.
 
 - [Install](#install)
 - [Quick start](#quick-start)
@@ -17,8 +17,9 @@ Install and configuration template for pi: global settings, extension packages, 
 ```console
 pi-setup/
 ├── config/     pi settings, extension configs, herdr / yazi / lazygit configs
-├── scripts/    scripts that link ~/.pi/agent
-└── skills/     6 skills
+├── prompts/    /brief and /audit prompt templates
+├── scripts/    resource linking and blind comparison tools
+└── skills/     7 skills
 ```
 
 ## Install
@@ -127,7 +128,7 @@ pi remove npm:pi-observational-memory
 
 ### Fill in after install
 
-Scripts cannot handle the following. Work through the list once installed:
+Configure these items as needed after installation:
 
 | Priority | Item | Location |
 |----------|------|----------|
@@ -137,7 +138,9 @@ Scripts cannot handle the following. Work through the list once installed:
 | Recommended | pi-blackhole thresholds and worker model | `~/.pi/agent/pi-blackhole/pi-blackhole-config.json` |
 | Recommended | Thinking level per model | `modelThinkingLevels` in `~/.pi/agent/settings.json` |
 | Optional | `shellPath` | `~/.pi/agent/settings.json` |
-| Optional | AGENTS.md | `~/.pi/agent/AGENTS.md` |
+| Optional | Global instructions | `~/.pi/agent/AGENTS.md` |
+| Optional | On-demand skills | `~/.pi/agent/skills/` |
+| Optional | `/brief` and `/audit` prompt templates | `~/.pi/agent/prompts/` |
 | Optional | Completion sound | `sounds` in `~/.pi/agent/settings.json` |
 | Optional | herdr, yazi, lazygit configs, replace `<your-editor>` | `config/herdr/`, `config/yazi/`, `config/lazygit/` |
 
@@ -145,7 +148,7 @@ Scripts cannot handle the following. Work through the list once installed:
 
 pi ships empty: you pick extensions one by one, look up every field on your own, and on Windows fix bash, symlinks and line endings before anything works.
 
-This template turns those hard-won fixes into copyable files: a working `settings.json`, a set of extensions that fit together, AGENTS.md with skills, and three terminal tool configs.
+This template turns those hard-won fixes into copyable files: a working `settings.json`, a set of extensions that fit together, AGENTS.md, skills, prompt templates and three terminal tool configs.
 
 Copy what you need, delete the sections you do not.
 
@@ -154,9 +157,9 @@ Copy what you need, delete the sections you do not.
 - `settings.json` annotated field by field: models, theme, codemode, compaction, notices
 - 11 extensions installed automatically, each described in the table
 - Windows gaps closed: bash lookup order, git line endings, real symlinks
-- AGENTS.md plus 6 skills covering review, verification, task notes and OCR
+- AGENTS.md, on-demand skills and prompt templates for fresh starts and acceptance checks
 - herdr, yazi and lazygit configs with keybindings already bound
-- `scripts/link-agent-resources.sh` links `~/.pi/agent` to the real source, so edits apply immediately
+- Bash and PowerShell scripts link instructions, skills and optional templates without replacing the entire `~/.pi/agent/` directory
 
 ## Usage
 
@@ -177,7 +180,9 @@ Copy what you need, delete the sections you do not.
 | `/blackhole settings` | Change compaction mode, thresholds, memory switches |
 | `/context usage` | Show context usage |
 | `/usage` | Show account usage and DeepSeek balance |
-| `bash scripts/link-agent-resources.sh -n` | Dry run: link `~/.pi/agent` to this repository |
+| `/brief [scope]` | Extract a task for a fresh session (requires the template) |
+| `/audit [requirements and deliverable paths]` | Check a deliverable without changing it (requires the template) |
+| `bash scripts/link-agent-resources.sh --prompts -n` | Preview links for instructions, skills and prompt templates |
 
 `pi uninstall` is an alias of `pi remove`, and `pi update --self` is an alias of `pi update`.
 
@@ -367,43 +372,66 @@ cd ~/.pi/agent/pi-herdr-subagents-lite/profiles && cp examples/worker.md worker.
 
 ### AGENTS.md
 
+[config/AGENTS.md](config/AGENTS.md) sets the global defaults for decisions, engineering trade-offs, permissions and personal preferences. Keep project-specific conventions in the project's own `AGENTS.md`.
+
 ```bash
 cp config/AGENTS.md ~/.pi/agent/AGENTS.md
 ```
 
-[config/AGENTS.md](config/AGENTS.md) defines global permissions, engineering practices, tool choices and response style in Chinese. Skip this step if you do not want it. For project-only instructions, put `AGENTS.md` in the project root; pi reads upward from the working directory.
-
 ### Skills
 
-A skill is a directory with a mandatory `SKILL.md` and optional `scripts/` or `references/`. Copy the ones you want into `~/.pi/agent/skills/`:
+Choose by the question at hand. These are not stages of a workflow. Pi advertises names and descriptions to the model, which can read the matching instructions on demand. Use `/skill:name` to load one explicitly.
+
+| Question | Skill | Trigger | Purpose |
+|----------|-------|---------|---------|
+| What are we missing? | `discover` | Model | Find unmet needs in real tasks, workarounds and abandoned attempts |
+| Why does this happen? | `diagnose` | Model | Compare working and failing cases to separate causes, triggers and symptoms |
+| How have others solved this? | `research` | Model | Look across domains and trace claims to their sources and limits |
+| Is there another way? | `design` | Model | Design from the goal and identify work to replace, combine or eliminate |
+| Is the gain real? | `benchmark` | Model | Design controlled comparisons and assess costs, benefits and generalizability |
+| What could this change break? | `review` | Model | Find reachable defects in code, commits or PRs |
+| How do I extract a document? | `mineru-ocr` | Model | Convert PDFs, Office documents and images to Markdown with MinerU online |
+
+Copy each directory you want, including its scripts and supporting files. For example, to install only `design`:
 
 ```bash
 mkdir -p ~/.pi/agent/skills
-cp -r skills/review ~/.pi/agent/skills/
+cp -r skills/design ~/.pi/agent/skills/
 ```
 
-`mineru-ocr` also needs an API token: it reads `MINERU_API_TOKEN` first, then `~/.pi/agent/skills/mineru-ocr/token.txt`. Get a token at mineru.net.
+`mineru-ocr` needs an API token from mineru.net. It reads `MINERU_API_TOKEN` first, then `~/.pi/agent/skills/mineru-ocr/token.txt`.
 
-| Group | Skill | Trigger | Purpose |
-|-------|-------|---------|---------|
-| Workflow | `benchmark` | Model | Measure or verify performance gains, evaluation scores and option rankings |
-| Workflow | `review` | Model | Review code, commits or PRs for defects and regressions without making changes |
-| Workflow | `audit` | Manual | Independently verify deliverables against the original requirements |
-| Workflow | `brief` | Manual | Turn an idea into a self-contained task request for a new session |
-| Tools | `mineru-ocr` | Model | Convert PDFs, Office files and images to Markdown with MinerU |
-| Meta | `create-skill` | Manual | Create, tidy or troubleshoot Pi skills |
+### Prompt templates
 
-Model means pi advertises the skill to the model, which can load it for matching requests. Manual means `disable-model-invocation: true` hides it from automatic selection. Use `/skill:name` to load either kind explicitly.
+Templates run only when invoked. Copy the files you want into `~/.pi/agent/prompts/`, then run `/reload`.
+
+```bash
+mkdir -p ~/.pi/agent/prompts
+cp -i prompts/brief.md prompts/audit.md ~/.pi/agent/prompts/
+```
+
+- **Fresh approach:** If the original request is self-contained, start a session with `/new` and send it verbatim. If requirements emerged over many turns, use `/brief` to extract the task, then `/copy` and paste it into a new session.
+- **Independent acceptance:** In a session that did not implement the change, use `/audit <requirements path> <deliverable path>`. Include reproduction details, not the implementer's conclusions.
+
+Templates do not clear the conversation. Even `/new` shares the workspace, project instructions and any memory supplied by extensions.
+
+Migration: `brief` and `audit` are now templates, not skills. The `create-skill` command is retired. If you copied older versions, move those three directories out of your skills directory as needed. The [blind comparison script](scripts/blind.md) runs independently.
 
 ### Link instead of copy (optional)
 
-Only used on the author's machine, not the recommended route. Copying as in the two sections above suits most people: local and repository stay separate and do not affect each other.
+Copy files to keep local resources independent of the repository. With symlinks, both paths refer to the same files. Local edits change the repository, and switching branches or pulling updates can change which resources are available locally.
 
-Linking makes the source directory the single copy. `~/.pi/agent/AGENTS.md` and `skills/` become symlinks to the source, so editing a skill writes straight into it and `git status` shows it immediately, with nothing to sync by hand.
+| Local link | Repository target | Enabled |
+|------------|-------------------|---------|
+| `~/.pi/agent/AGENTS.md` | `config/AGENTS.md` | By default |
+| `~/.pi/agent/skills/` | `skills/` | By default |
+| `~/.pi/agent/prompts/` | `prompts/` | Bash `--prompts` or PowerShell `-Prompts` |
+
+The scripts link entire directories without merging files. To keep other local templates available, copy individual files as shown above. If you already have the first two links, rerun the commands below to add `prompts/`.
 
 ```bash
-bash scripts/link-agent-resources.sh -n   # dry run, show what it would do
-bash scripts/link-agent-resources.sh      # link ~/.pi/agent to this repository
+bash scripts/link-agent-resources.sh --prompts -n  # preview
+bash scripts/link-agent-resources.sh --prompts     # create links
 ```
 
 Both the local directory and the source are configurable, not tied to pi or this repository:
@@ -414,14 +442,16 @@ bash scripts/link-agent-resources.sh \
   -s /path/to/source-repo
 ```
 
-Native Windows PowerShell uses the `.ps1` beside it with the same parameters:
+Native Windows PowerShell:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\link-agent-resources.ps1 -DryRun
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\link-agent-resources.ps1 -Local D:\work\agent -Source D:\work\pi-setup
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\link-agent-resources.ps1 -Prompts -DryRun
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\link-agent-resources.ps1 -Prompts
 ```
 
-The scripts expect `AGENTS.md` in the source root or under `config/`, and `skills/` in the root. Files and directories being replaced move to `<local sibling>/<local name>.backup-<timestamp>/`. Re-running skips links that already exist.
+For a custom source, put `AGENTS.md` in the root or under `config/`. Keep `skills/` and the optional `prompts/` in the root. Use `-Local` and `-Source` for custom paths in PowerShell.
+
+The scripts skip links pointing to the correct targets. They back up any regular files or directories they replace to `<directory name>.backup-<timestamp>/` beside the local directory. Run `/reload` in active pi sessions after linking or updating resources.
 
 Notes:
 
@@ -529,17 +559,20 @@ Reopen the terminal to apply.
 | [`config/pi-web-search-lite/`](config/pi-web-search-lite/) | Search handlers and API keys |
 | [`config/herdr/`](config/herdr/), [`config/yazi/`](config/yazi/), [`config/lazygit/`](config/lazygit/) | Terminal tool configs |
 | [`config/sounds/`](config/sounds/) | Task completion sound |
-| [`skills/`](skills/) | 6 skills, one row each in the table above |
-| [`scripts/`](scripts/) | bash and PowerShell scripts that link `~/.pi/agent` |
+| [`skills/`](skills/) | On-demand skills |
+| [`prompts/`](prompts/) | Fresh task and acceptance templates |
+| [`scripts/`](scripts/) | Resource linkers and [blind comparison tool](scripts/blind.md) |
 
 pi's own documentation: <https://pi.dev/docs>.
 
 ## Contributing
 
+Before adding instructions, identify a recurring gap in real tasks. Supply references for missing knowledge, tools for missing operations and checks for missing feedback. Use templates for repeated requests and skills for specialized judgment the model should select by task.
+
 - Run the changed commands on your own machine first, and include `pi --version` output in the PR
 - No secrets, tokens or machine-specific paths in the repository, use placeholders
 - Conventional Commits, one kind of change per commit
-- Run `uv run --no-project python -B -m unittest discover -s tests` to compare both skill tables against the skill metadata
+- Run `uv run --no-project python -B -m unittest discover -s tests` to check both skill tables and the blind comparison script. The tests do not call a model.
 
 ## License
 
