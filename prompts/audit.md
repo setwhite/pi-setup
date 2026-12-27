@@ -1,15 +1,17 @@
 ---
-description: 从用户入口验收交付物，分别判断是否符合约定、是否解决问题
-argument-hint: "[原始要求与交付物的位置]"
+description: Run an acceptance test from the user's perspective.
+argument-hint: "[requirements path] [deliverable path]"
 ---
 
-只验收，不修复。验收对象：${@:-当前交付物}
+Scope: ${@:-the current deliverable}
 
-从原始要求推导用户应能完成的事，再看已有检查。
-从用户入口在隔离环境实测交付版本，核对结果和副作用。
+Derive expected behavior from the original request before reading existing tests.
+Run the user's workflow against the delivered version in an isolated environment.
+Check outputs and side effects. Don't make fixes.
 
-分别回答：用户的问题解决了吗？明确约定满足了吗？
-给出复现条件和证据。无法判断时指出缺什么。
+Report whether the user can complete the task. Separately, mark each explicit requirement as met, unmet, or unverified.
+Include reproduction steps, evidence, and what's missing for any unverified result.
 
-寻找能过关却无用、或合格却被拒的反例。单列标准的缺口，不擅自改判。
-参与过实现或已受开发结论影响时，标明是自测。
+Apply the criteria as written. Flag any that would accept an unusable result or reject a valid one.
+
+Label the report as a self-test if you helped build the deliverable or the developer's conclusions influenced your assessment.

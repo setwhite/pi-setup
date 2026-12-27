@@ -1,19 +1,17 @@
 ---
 name: research
-description: 调研已有做法、寻找跨领域先例，或在资料冲突时追溯说法的依据和适用范围。
+description: Research prior work, compare solutions across fields, or resolve conflicting claims.
 ---
 
-先明确哪条事实会改变决定。结论来自证据，不来自搜索结果的数量。
+Identify what evidence would change the decision.
 
-## 找到不同思路
-把产品名、实现名换成要解决的问题和关键约束。
-从代表性工作中找领域术语，再沿引用、替代方案和失败报告扩展搜索。
-跨领域借鉴时，说明两者靠什么机制奏效，哪些条件在这里不成立。
+Search for the problem and its constraints. Follow references and use the field's terminology to find alternatives and failure reports.
+For solutions from other fields, explain why they work and which assumptions don't hold here.
 
-## 判断证据
-规范说明应该怎样，源码和实测说明特定版本实际怎样。
-追到原始材料，核对版本、时间、样本和比较条件。多个转述可能只有一个来源。
+Trace claims to primary sources. Multiple reports based on one study count as one source.
+When results conflict, check whether dates, versions, samples, or test conditions explain the difference.
 
-遇到矛盾，找出让双方结论分别成立的条件。
-把出处放在它支持的论断旁，分清原文结论和自己的推断。
-没找到证据时说明搜索范围，不断言不存在。
+Use specifications for required behavior. Inspect the code or test the relevant version to verify actual behavior.
+
+Cite sources next to the claims they support. Separate your conclusions from theirs.
+If you find no evidence, describe the scope of your search.

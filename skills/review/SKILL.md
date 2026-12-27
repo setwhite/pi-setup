@@ -1,16 +1,19 @@
 ---
 name: review
-description: 审查代码、提交或 PR，找出具体改动引入的缺陷和回归。
+description: Find bugs and regressions introduced by a patch, commit, or pull request.
 ---
 
-默认只给审查意见。用户未指定范围时：
+Don't edit code unless the user asks for changes.
 
-- PR 看 `git diff <base>...<head>`。
-- 本地看已暂存、未暂存和相关未跟踪文件。
+Default scope:
 
-从改动处向外追。哪些调用方、存量数据或运行环境依赖了这里的约定？
-沿真实调用链核实触发条件，排除上下游已有的保护。
-用相同条件对照基线，区分新增回归和原有问题。
+- Pull request: `git diff <base>...<head>`
+- Local changes: staged and unstaged diffs, plus relevant untracked files
 
-每条发现给出位置、触发条件、违反的约定、实际后果和修复建议。
-按影响排序，同一根因只报一次。证据不足的疑点与已确认的缺陷分开。
+Trace each suspected bug through a real call path. Check existing data and runtime conditions.
+Verify that upstream or downstream checks don't already prevent the failure.
+Compare against the base revision under the same conditions.
+
+Report one finding per root cause, highest impact first.
+Include the location, trigger, expected and actual behavior, impact, and suggested fix.
+List unconfirmed concerns separately.

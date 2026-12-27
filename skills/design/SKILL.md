@@ -1,21 +1,20 @@
 ---
 name: design
-description: 从零设计、整体重构或寻找替代路线，尤其适合现有方案越改越复杂的情况。
+description: Design a new system or find a simpler alternative to an existing one.
 ---
 
-假如今天还没有这套实现，为了得到同样的结果，哪些事仍然必须做？
+Sketch a design from the required behavior and external constraints.
+Use the current implementation as a baseline, not a specification.
 
-从目标推导必要的能力。用实际依赖识别约束，不把现有组件逐个列成需求。
-保留、合并、替换和删除都可以。先判断工作能否消失，再考虑怎样做得更快。
+Try to remove the most expensive step before optimizing it.
+Check whether another component already has the data or can make the decision.
+If every proposal depends on the same assumption, try a design without it.
 
-## 探索不同机制
-找出代价最大的环节。换个地方获取信息、做决定或承担责任，能否省掉这个环节？
-若所有候选都依赖同一假设，试着去掉它。换框架或调参数未必改变了解法。
+If a prototype is cheap, use it to test the riskiest assumption on a real task.
+Use failures to revise the design or try a different approach.
 
-能低成本试错时，用真实任务试出关键差异。
-让失败暴露新的设计机会，不只给已有方案排名。
+Trace a likely requirement change through each design.
+Compare migration costs, ongoing maintenance, and extra work for callers, users, and operators.
+Ignore sunk costs.
 
-## 取舍
-用一次可能的需求变化推演影响。复杂性消失了，还是转给了调用方、用户或运维？
-把现状纳入比较。计入迁移和维护成本，排除沉没成本。
-说明什么差异决定了选择，什么证据会让你改选。
+Explain which trade-off drives your recommendation and what evidence would change it.

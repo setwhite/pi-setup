@@ -1,18 +1,18 @@
 ---
 name: diagnose
-description: 排查异常、间歇故障和反复修不好的问题，区分根因、触发条件与症状。
+description: Debug unexpected behavior, intermittent failures, and bugs that persist after a fix.
 ---
 
-把解释暂时拿掉。哪些现象可以直接观察？预期从哪里来？
+State what you observed, what you expected, and why.
+Compare a failing run with the closest passing run.
+Trace both from the input to the first difference in data or state that explains the failure.
 
-找条件最接近的正常情况与异常情况。
-沿数据或状态的变化找最早能解释结果的分歧，不把最后报错的位置当成根因。
+Choose a test that distinguishes between plausible causes.
+When safe, vary one factor and check whether the failure appears or disappears as predicted.
 
-## 什么证据能排除一种解释？
-不同原因可能产生同一症状。优先找它们预测不同的情形。
-能安全干预时，改变疑似原因，观察预期的后果是否随之出现或消失。
-偶发问题保留时序和环境差异。重试成功不能证明问题已消失。
+For intermittent failures, capture timing, event order, and environment.
+Check whether logging or debugging changes the behavior. A successful retry doesn't confirm a fix.
 
-## 为什么之前的修复没奏效？
-重看历次尝试共有的假设，也检查测量手段是否改变了现象。
-区分暂时止损和消除原因。证据不足时，指出最有用的下一处观测点。
+If earlier fixes failed, revisit their shared assumptions.
+Distinguish the trigger from the root cause. State whether a fix removes the cause or only masks the symptom.
+If the cause is still unclear, specify what to measure next and where.

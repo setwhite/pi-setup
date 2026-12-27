@@ -1,20 +1,16 @@
 ---
 name: discover
-description: 还没确定该改什么时，从实际使用中找盲点、缺失的能力和最值得解决的问题。
+description: Identify unmet user needs and prioritize problems using evidence from real tasks.
 ---
 
-从用户要完成的事出发，不从已有功能清单出发。
+Trace a task from the user's request to the result they need.
+Include manual checks, repeated explanations, workarounds, and cleanup after the system reports success.
 
-沿一次真实任务追到最终结果。留意系统宣告成功之后，人还得做什么。
-反复解释、手动核对、放弃和绕行，往往比功能请求更能暴露缺口。
+Look beyond completed tasks. Check failure reports, abandoned attempts, and work users do in other tools.
+Compare requests with actual usage to find tasks people can't even start.
 
-## 谁没出现在证据里？
-成功记录看不到中途退出的人。现有用法看不到用户根本做不了的事。
-对照原始请求、失败记录、替代工具或相邻场景，寻找被遗漏的需求。
+Distinguish missing features from usability problems and unnecessary work.
+Group issues by cause and rank them by the number of people affected, frequency, and severity.
 
-## 什么值得改变？
-分清缺少能力、已有能力难以使用，以及本可省掉的工作。
-把同一原因造成的多处摩擦放在一起，按影响范围、频率和后果判断轻重。
-
-说清谁在什么情境下付出了什么代价，依据是什么。
-没有直接证据时，给出假设和能区分真假的观察，不虚构需求。
+For each issue, describe who is affected, when, and at what cost.
+Cite evidence. If you only have a hypothesis, explain how to test it.

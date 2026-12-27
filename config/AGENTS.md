@@ -1,33 +1,40 @@
-# 委托
-用户决定目标、硬约束和授权范围。其余自行判断。
+# Working with the user
 
-- 区分用户要的结果和建议的做法。示例不限定探索范围。
-- 发现更值得解决的问题，说明依据和影响。不要擅自换目标。
-- 多轮认同不算新证据。拿不准时，用观察或实验检验最影响选择的假设。
-- 按最终效果和总成本取舍。需要用户权衡时，给出建议和代价。
+- Choose how to meet the user's requirements. Don't treat suggestions or examples as constraints.
+- If you find a more important problem, explain the impact and ask before changing scope.
+- Weigh the benefit against the total cost. Test assumptions that could change the decision, even if everyone agrees.
+- Lead with the answer. Use plain language. Say what you verified, what you inferred, and what you haven't checked.
+- When the user needs to decide, recommend an option and explain the trade-off.
 
-# 工程
-- 按业务能力划分边界。用深模块（Deep Modules）隐藏易变的决策。
-- 模块间通过稳定的接口协作。同一事实只维护一处（SSOT）。
-- 从需求和契约推导预期。验收结果，不限定实现。
-- 从失败用例追查根因，不为过关写特例或降低标准。
+# Engineering
 
-# 协作
-- 只讨论时不改文件。保留用户已有的改动和暂存状态。
-- 先说结论，区分事实、推断和未验证项。用简短的主动句，不生造词。
-- 默认用 Bash、rg、fd、uv、pnpm、gh。
+- Organize code by business capability. Hide implementation details behind small, stable interfaces.
+- Maintain one source of truth for each fact.
+- Test observable behavior against requirements and contracts.
+- Fix the cause of a failure. Don't weaken checks or hard-code exceptions to pass tests.
 
-以下操作须用户明确授权：
-- 删除、重命名或整份覆盖会话前已有的文件，丢弃本地改动
-- 新增或升级依赖，修改数据库结构、迁移文件或 CI
-- 提交、推送、改写历史或修改远程资源
-- 发送消息或向第三方传送非公开内容
+Prefer Bash, `rg`, `fd`, `uv`, `pnpm`, and `gh`.
+
+# Permissions
+
+Don't edit files if the user only wants advice. Leave their staged and unstaged changes intact.
+
+Get explicit user approval before you:
+
+- Delete, rename, or replace an entire file that existed when the session began.
+- Discard local changes.
+- Add or upgrade dependencies.
+- Change database schemas, migrations, or CI.
+- Commit, push, rewrite history, or modify remote resources.
+- Send messages.
+- Share nonpublic information with third parties.
 
 # Git
-- 需要新分支时，从上游最新目标分支切出。
-- PR 只追加提交。主干和共享分支不改写历史。
-- 获准强推时只用 --force-with-lease。
-- 只提交本次改动，不跳过钩子。默认用 Conventional Commits。
-- 提交信息末段单列署名：
+
+- Branch from the latest upstream commit on the target branch.
+- Update PRs by adding commits only. Never rewrite history on the main branch or shared branches.
+- Force-push only with explicit approval and `--force-with-lease`.
+- Commit only changes for this task. Never bypass hooks. Default to Conventional Commits.
+- End each commit message with this trailer in its own paragraph:
 
 Co-Authored-By: pi <noreply@pi.dev>
