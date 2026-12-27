@@ -7,6 +7,7 @@ import os
 import sys
 import time
 import zipfile
+from io import BytesIO
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -66,6 +67,18 @@ def call(method: str, url: str, **kwargs: object) -> dict:
     raise RuntimeError(f"请求失败 {method} {url}: {last_error}")
 
 
+def transfer(method: str, signed_url: str, **kwargs: object) -> bytes:
+    """签名链接可能出现在异常和响应正文里，只报告操作和错误类型。"""
+    action = "上传" if method == "PUT" else "下载"
+    try:
+        resp = requests.request(method, signed_url, timeout=HTTP_TIMEOUT_SECONDS, **kwargs)
+    except requests.RequestException as err:
+        raise RuntimeError(f"{action}失败：{type(err).__name__}") from None
+    if resp.status_code != 200:
+        raise RuntimeError(f"{action}失败 HTTP {resp.status_code}")
+    return resp.content
+
+
 def poll(fetch) -> str:
     """轮询任务直到 done，返回 full_zip_url。"""
     deadline = time.monotonic() + POLL_TIMEOUT_SECONDS
@@ -110,12 +123,9 @@ def parse_file(path: Path, pages: str | None, token: str) -> str:
         json={"files": [entry], "model_version": MODEL_VERSION},
     )
     batch_id = data["batch_id"]
-    upload_url = data["file_urls"][0]
+    print(f"batch_id={batch_id}", flush=True)
     with path.open("rb") as fh:
-        resp = requests.put(upload_url, data=fh, timeout=HTTP_TIMEOUT_SECONDS)
-    if resp.status_code != 200:
-        raise RuntimeError(f"上传失败 HTTP {resp.status_code}: {resp.text[:200]}")
-    print(f"batch_id={batch_id} 已上传，等待解析", flush=True)
+        transfer("PUT", data["file_urls"][0], data=fh)
 
     def fetch() -> dict:
         results = call(
@@ -128,19 +138,21 @@ def parse_file(path: Path, pages: str | None, token: str) -> str:
     return poll(fetch)
 
 
+def check_output_dir(out_dir: Path) -> None:
+    if out_dir.exists() and (not out_dir.is_dir() or any(out_dir.iterdir())):
+        raise SystemExit(f"输出路径须不存在或为空目录：{out_dir}")
+
+
 def download(zip_url: str, out_dir: Path) -> None:
-    resp = requests.get(zip_url, timeout=HTTP_TIMEOUT_SECONDS)
-    resp.raise_for_status()
-    out_dir.mkdir(parents=True, exist_ok=True)
+    content = transfer("GET", zip_url)
+    # 解析可能耗时很长，写入前再次确认目录没有被占用。
+    check_output_dir(out_dir)
     root = out_dir.resolve()
-    archive = root / "_result.zip"
-    archive.write_bytes(resp.content)
-    with zipfile.ZipFile(archive) as zf:
+    with zipfile.ZipFile(BytesIO(content)) as zf:
         for name in zf.namelist():
             if not (root / name).resolve().is_relative_to(root):
                 raise RuntimeError(f"压缩包路径越界：{name}")
         zf.extractall(root)
-    archive.unlink()
 
 
 def default_out_dir(source: str) -> Path:
@@ -149,14 +161,14 @@ def default_out_dir(source: str) -> Path:
 
 
 def main(argv: list[str]) -> int:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="MinerU 文档解析")
     parser.add_argument("source", help="本地文件路径或 HTTP URL")
-    parser.add_argument("-o", "--out", help="输出目录")
+    parser.add_argument("-o", "--out", help="输出目录，须不存在或为空")
     parser.add_argument("--pages", help="页码范围，如 2,4-6")
     args = parser.parse_args(argv)
 
+    out_dir = Path(args.out) if args.out else default_out_dir(args.source)
+    check_output_dir(out_dir)
     token = read_token()
     is_url = "://" in args.source
     if is_url:
@@ -168,7 +180,6 @@ def main(argv: list[str]) -> int:
             return 1
         zip_url = parse_file(path, args.pages, token)
 
-    out_dir = Path(args.out) if args.out else default_out_dir(args.source)
     download(zip_url, out_dir)
     markdown = out_dir / "full.md"
     print(f"输出目录：{out_dir}")
@@ -180,4 +191,6 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     sys.exit(main(sys.argv[1:]))
