@@ -1,17 +1,17 @@
 ---
-description: Run an acceptance test from the user's perspective.
+description: Check a deliverable from the user's perspective.
 argument-hint: "[requirements path] [deliverable path]"
 ---
 
-Scope: ${@:-the current deliverable}
+Audit: ${@:-the current deliverable}
 
-Derive expected behavior from the original request before reading existing tests.
-Run the user's workflow against the delivered version in an isolated environment.
-Check outputs and side effects. Don't make fixes.
+Work out what to expect from the original request before reading the tests.
+Then use the deliverable as a real user would, in an isolated environment. Don't fix anything.
 
-Report whether the user can complete the task. Separately, mark each explicit requirement as met, unmet, or unverified.
-Include reproduction steps, evidence, and what's missing for any unverified result.
+Tell me:
 
-Apply the criteria as written. Flag any that would accept an unusable result or reject a valid one.
+1. Can the user do what they set out to do?
+2. Is each requirement met, unmet, or unverified? Show the evidence.
+3. What would still be wrong if every check passed?
 
-Label the report as a self-test if you helped build the deliverable or the developer's conclusions influenced your assessment.
+If you helped build it, label this a self-test.

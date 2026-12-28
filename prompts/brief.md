@@ -1,13 +1,13 @@
 ---
-description: Write a standalone task description for a fresh session.
+description: Turn the current task into a standalone request for a fresh session.
 argument-hint: "[task scope]"
 ---
 
 Scope: ${@:-the current task}
 
-Return only a request I can paste into a new session. Don't execute it.
+Write a request I can paste into a new session. Return only the request, and don't carry it out.
 
-Use my original request and clarifications to state the goal, constraints, and acceptance criteria.
-Include essential facts, paths to source material, and open questions that affect the approach.
+Include the goal, firm constraints, signs of success, essential facts, source paths, and open questions.
+Leave out past attempts, diagnoses, and recommendations. Specify a method only if I required it.
 
-Omit prior attempts, diagnoses, and recommendations. Specify a method only if I required it.
+The reader should be able to do the task well even if they disagree with everything we concluded here.

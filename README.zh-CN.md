@@ -17,9 +17,9 @@ pi 的安装与配置模板：全局设置、扩展包、AGENTS.md、可选技�
 ```console
 pi-setup/
 ├── config/     pi 设置、扩展配置、herdr、yazi、lazygit 配置
-├── prompts/    /brief 和 /audit 提示模板
+├── prompts/    /brief、/audit 和 /challenge 提示模板
 ├── scripts/    资源链接与指令盲评工具
-└── skills/     7 个 skill
+└── skills/     8 个 skill
 ```
 
 ## 安装
@@ -140,7 +140,7 @@ pi remove npm:pi-observational-memory
 | 可选 | `shellPath` | `~/.pi/agent/settings.json` |
 | 可选 | 全局指令 | `~/.pi/agent/AGENTS.md` |
 | 可选 | 按需加载的技能 | `~/.pi/agent/skills/` |
-| 可选 | `/brief`、`/audit` 提示模板 | `~/.pi/agent/prompts/` |
+| 可选 | `/brief`、`/audit`、`/challenge` 提示模板 | `~/.pi/agent/prompts/` |
 | 可选 | 提示音 | `~/.pi/agent/settings.json` 的 `sounds` |
 | 可选 | herdr、yazi、lazygit 配置，替换 `<your-editor>` | `config/herdr/`、`config/yazi/`、`config/lazygit/` |
 
@@ -182,6 +182,7 @@ pi 装完是空的：扩展包要自己挑，字段要自己查，Windows 上还
 | `/usage` | 看账号用量与 DeepSeek 余额 |
 | `/brief [任务范围]` | 提取任务，交给新会话独立求解（需安装模板） |
 | `/audit [要求和交付物的位置]` | 验收结果，不修改交付物（需安装模板） |
+| `/challenge [方案或结论]` | 全力反驳当前方案（需安装模板） |
 | `bash scripts/link-agent-resources.sh --prompts -n` | 预览指令、技能和提示模板的链接 |
 
 `pi uninstall` 是 `pi remove` 的别名，`pi update --self` 是 `pi update` 的别名。
@@ -388,8 +389,9 @@ cp config/AGENTS.md ~/.pi/agent/AGENTS.md
 | 为什么会这样？ | `diagnose` | 模型 | 对照正常和异常情况，区分根因、诱因和症状 |
 | 别人怎么解决？ | `research` | 模型 | 寻找跨领域先例，核对原始证据与适用条件 |
 | 能否换种做法？ | `design` | 模型 | 从目标重新设计，判断哪些工作可以替代、合并或省掉 |
-| 改善可靠吗？ | `benchmark` | 模型 | 设计对照实验，判断收益、代价和泛化范围 |
+| 改善可靠吗？ | `experiment` | 模型 | 设计对照实验，判断收益、代价和泛化范围 |
 | 改动会破坏什么？ | `review` | 模型 | 审查代码、提交或 PR，找出可触发的缺陷 |
+| 怎么写清楚？ | `write` | 模型 | 撰写或修改文档、README、报告和提示词 |
 | 如何提取文档？ | `mineru-ocr` | 模型 | 用 MinerU 在线把 PDF、Office 文档或图片转为 Markdown |
 
 复制需要的整个目录，连同其中的脚本或资料。比如只装 `design`：
@@ -407,15 +409,16 @@ cp -r skills/design ~/.pi/agent/skills/
 
 ```bash
 mkdir -p ~/.pi/agent/prompts
-cp -i prompts/brief.md prompts/audit.md ~/.pi/agent/prompts/
+cp -i prompts/*.md ~/.pi/agent/prompts/
 ```
 
 - **换个思路**：原始需求清楚时，直接用 `/new` 开新会话，重发原话。需求散在多轮对话里时，先用 `/brief` 提取任务，再用 `/copy` 复制，开新会话粘贴。
 - **独立验收**：在未参与实现的新会话里用 `/audit 原始要求的位置 交付物的位置`。只给复现所需的材料，不带开发者结论。
+- **挑战方案**：定方案前用 `/challenge`，找出最薄弱的假设和最好的替代方案。
 
 模板不会清空对话。`/new` 也不会隔离工作区、项目指令或扩展注入的记忆。
 
-从旧版迁移：`brief`、`audit` 从技能改为同名模板，取消 `create-skill`。手动复制过旧版时，按需移走这三个旧技能目录。比较两版指令可单独用[盲评脚本](scripts/blind.md)。
+比较两版指令可以用[盲评脚本](scripts/blind.md)。
 
 ### 用链接代替复制（可选）
 
@@ -560,7 +563,7 @@ echo 'export MSYS="winsymlinks:nativestrict${MSYS:+,$MSYS}"' >> ~/.bashrc
 | [`config/herdr/`](config/herdr/)、[`config/yazi/`](config/yazi/)、[`config/lazygit/`](config/lazygit/) | 终端工具配置 |
 | [`config/sounds/`](config/sounds/) | 任务完成提示音 |
 | [`skills/`](skills/) | 按任务加载的技能 |
-| [`prompts/`](prompts/) | 独立交接与验收模板 |
+| [`prompts/`](prompts/) | 交接、验收与挑战模板 |
 | [`scripts/`](scripts/) | 资源链接脚本和[指令盲评工具](scripts/blind.md) |
 
 pi 自身的文档：<https://pi.dev/docs>。

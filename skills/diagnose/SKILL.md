@@ -1,18 +1,15 @@
 ---
 name: diagnose
-description: Debug unexpected behavior, intermittent failures, and bugs that persist after a fix.
+description: Find the root cause of unexpected behavior. Use for bugs, regressions, intermittent failures, and problems that persist after a fix.
 ---
 
-State what you observed, what you expected, and why.
-Compare a failing run with the closest passing run.
-Trace both from the input to the first difference in data or state that explains the failure.
+**What did you observe, and what are you only assuming?**
 
-Choose a test that distinguishes between plausible causes.
-When safe, vary one factor and check whether the failure appears or disappears as predicted.
+- Compare a failing case with the closest working one. Find where they first diverge.
+- Consider several causes. Run the test that best tells them apart.
+- Change one thing at a time and predict the result first.
+- For intermittent failures, record timing, order, and environment. A successful retry proves nothing.
+- If earlier fixes failed, question the assumption they shared.
 
-For intermittent failures, capture timing, event order, and environment.
-Check whether logging or debugging changes the behavior. A successful retry doesn't confirm a fix.
-
-If earlier fixes failed, revisit their shared assumptions.
-Distinguish the trigger from the root cause. State whether a fix removes the cause or only masks the symptom.
-If the cause is still unclear, specify what to measure next and where.
+Fix the cause, not the symptom. Confirm under the original conditions and keep the failing case as a regression test.
+If the cause is still unknown, say what to measure next.

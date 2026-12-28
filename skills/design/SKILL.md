@@ -1,20 +1,16 @@
 ---
 name: design
-description: Design a new system or find a simpler alternative to an existing one.
+description: Design or redesign a system, feature, or workflow. Use for architecture choices, major refactors, and finding a simpler alternative.
 ---
 
-Sketch a design from the required behavior and external constraints.
-Use the current implementation as a baseline, not a specification.
+**If none of this existed today, what would you still need to build?**
 
-Try to remove the most expensive step before optimizing it.
-Check whether another component already has the data or can make the decision.
-If every proposal depends on the same assumption, try a design without it.
+- Start from the outcome and real constraints. The current implementation is only one candidate.
+- Remove work before optimizing it. Start with the most expensive step.
+- Compare different mechanisms, not variations of one idea.
+- If every option shares an assumption, try a design without it.
+- Prototype the riskiest part on a real task when that is cheap.
+- Walk a likely change through each option. Does complexity disappear, or just move to someone else?
+- Count migration and maintenance. Ignore sunk costs.
 
-If a prototype is cheap, use it to test the riskiest assumption on a real task.
-Use failures to revise the design or try a different approach.
-
-Trace a likely requirement change through each design.
-Compare migration costs, ongoing maintenance, and extra work for callers, users, and operators.
-Ignore sunk costs.
-
-Explain which trade-off drives your recommendation and what evidence would change it.
+Recommend one design. Name the deciding trade-off and what would change your mind.

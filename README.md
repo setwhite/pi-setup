@@ -17,9 +17,9 @@ Install and configuration template for pi: global settings, extension packages, 
 ```console
 pi-setup/
 ├── config/     pi settings, extension configs, herdr / yazi / lazygit configs
-├── prompts/    /brief and /audit prompt templates
+├── prompts/    /brief, /audit and /challenge prompt templates
 ├── scripts/    resource linking and blind comparison tools
-└── skills/     7 skills
+└── skills/     8 skills
 ```
 
 ## Install
@@ -140,7 +140,7 @@ Configure these items as needed after installation:
 | Optional | `shellPath` | `~/.pi/agent/settings.json` |
 | Optional | Global instructions | `~/.pi/agent/AGENTS.md` |
 | Optional | On-demand skills | `~/.pi/agent/skills/` |
-| Optional | `/brief` and `/audit` prompt templates | `~/.pi/agent/prompts/` |
+| Optional | `/brief`, `/audit` and `/challenge` prompt templates | `~/.pi/agent/prompts/` |
 | Optional | Completion sound | `sounds` in `~/.pi/agent/settings.json` |
 | Optional | herdr, yazi, lazygit configs, replace `<your-editor>` | `config/herdr/`, `config/yazi/`, `config/lazygit/` |
 
@@ -182,6 +182,7 @@ Copy what you need, delete the sections you do not.
 | `/usage` | Show account usage and DeepSeek balance |
 | `/brief [scope]` | Extract a task for a fresh session (requires the template) |
 | `/audit [requirements and deliverable paths]` | Check a deliverable without changing it (requires the template) |
+| `/challenge [plan or conclusion]` | Make the strongest case against the current plan (requires the template) |
 | `bash scripts/link-agent-resources.sh --prompts -n` | Preview links for instructions, skills and prompt templates |
 
 `pi uninstall` is an alias of `pi remove`, and `pi update --self` is an alias of `pi update`.
@@ -388,8 +389,9 @@ Choose by the question at hand. These are not stages of a workflow. Pi advertise
 | Why does this happen? | `diagnose` | Model | Compare working and failing cases to separate causes, triggers and symptoms |
 | How have others solved this? | `research` | Model | Look across domains and trace claims to their sources and limits |
 | Is there another way? | `design` | Model | Design from the goal and identify work to replace, combine or eliminate |
-| Is the gain real? | `benchmark` | Model | Design controlled comparisons and assess costs, benefits and generalizability |
+| Is the gain real? | `experiment` | Model | Design controlled comparisons and assess costs, benefits and generalizability |
 | What could this change break? | `review` | Model | Find reachable defects in code, commits or PRs |
+| How do I make this clear? | `write` | Model | Write or edit docs, READMEs, reports and prompts |
 | How do I extract a document? | `mineru-ocr` | Model | Convert PDFs, Office documents and images to Markdown with MinerU online |
 
 Copy each directory you want, including its scripts and supporting files. For example, to install only `design`:
@@ -407,15 +409,16 @@ Templates run only when invoked. Copy the files you want into `~/.pi/agent/promp
 
 ```bash
 mkdir -p ~/.pi/agent/prompts
-cp -i prompts/brief.md prompts/audit.md ~/.pi/agent/prompts/
+cp -i prompts/*.md ~/.pi/agent/prompts/
 ```
 
 - **Fresh approach:** If the original request is self-contained, start a session with `/new` and send it verbatim. If requirements emerged over many turns, use `/brief` to extract the task, then `/copy` and paste it into a new session.
 - **Independent acceptance:** In a session that did not implement the change, use `/audit <requirements path> <deliverable path>`. Include reproduction details, not the implementer's conclusions.
+- **Second thoughts:** Use `/challenge` before committing to a plan. It looks for the weakest assumption and the best alternative.
 
 Templates do not clear the conversation. Even `/new` shares the workspace, project instructions and any memory supplied by extensions.
 
-Migration: `brief` and `audit` are now templates, not skills. The `create-skill` command is retired. If you copied older versions, move those three directories out of your skills directory as needed. The [blind comparison script](scripts/blind.md) runs independently.
+To compare two versions of an instruction file, use the [blind comparison script](scripts/blind.md).
 
 ### Link instead of copy (optional)
 
@@ -560,7 +563,7 @@ Reopen the terminal to apply.
 | [`config/herdr/`](config/herdr/), [`config/yazi/`](config/yazi/), [`config/lazygit/`](config/lazygit/) | Terminal tool configs |
 | [`config/sounds/`](config/sounds/) | Task completion sound |
 | [`skills/`](skills/) | On-demand skills |
-| [`prompts/`](prompts/) | Fresh task and acceptance templates |
+| [`prompts/`](prompts/) | Fresh task, acceptance and challenge templates |
 | [`scripts/`](scripts/) | Resource linkers and [blind comparison tool](scripts/blind.md) |
 
 pi's own documentation: <https://pi.dev/docs>.
