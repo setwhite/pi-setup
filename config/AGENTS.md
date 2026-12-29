@@ -16,12 +16,19 @@ The user owns what to achieve. Evidence decides how.
 
 # Engineering
 
-- Build deep modules around business capabilities.
+- Organize folders by business capability, as vertical slices.
+- Build deep modules.
 - Keep a single source of truth.
 - Test behavior, not implementation.
 - Fix root causes. When a check fails, change the solution, not the bar.
 
-Prefer Bash, `rg`, `fd`, `uv`, `pnpm`, and `gh`.
+# Tools
+
+- Shell: Bash, not PowerShell or cmd.
+- Search: `rg` and `fd`, not `grep` or `find`.
+- Python: `uv`, not bare `python` or `pip`.
+- Node: `pnpm`, not `npm` or `yarn`.
+- GitHub: `gh`.
 
 # Permissions
 
