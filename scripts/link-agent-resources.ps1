@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-链接 AGENTS.md 与 skills。指定 -Prompts 时也链接提示模板目录。
+链接 AGENTS.md 与 skills。
 
 .DESCRIPTION
 真源内容留在原地，本地只留链接，改动直接落进真源。
@@ -12,9 +12,6 @@
 
 .PARAMETER Source
 真源目录，默认脚本所在仓库根。
-
-.PARAMETER Prompts
-一并链接整个 <Source>\prompts 目录，不合并已有模板。
 
 .PARAMETER DryRun
 只打印将要执行的操作。
@@ -29,8 +26,7 @@
 param(
     [string]$Local = (Join-Path $HOME '.pi\agent'),
     [string]$Source = '',
-    [switch]$DryRun,
-    [switch]$Prompts
+    [switch]$DryRun
 )
 
 $ErrorActionPreference = 'Stop'
@@ -100,11 +96,6 @@ if ($null -eq $agentsTarget) {
 $skillsTarget = Join-Path $Source 'skills'
 if (-not (Test-Path -LiteralPath $skillsTarget -PathType Container)) {
     Stop-WithError "在 $Source 下找不到 skills 目录"
-}
-
-$promptsTarget = Join-Path $Source 'prompts'
-if ($Prompts -and -not (Test-Path -LiteralPath $promptsTarget -PathType Container)) {
-    Stop-WithError "在 $Source 下找不到 prompts 目录"
 }
 
 $script:backupDir = $null
@@ -210,9 +201,6 @@ if (-not $DryRun) {
 
 Set-ResourceLink -Label 'AGENTS.md' -LinkPath (Join-Path $Local 'AGENTS.md') -Target $agentsTarget
 Set-ResourceLink -Label 'skills' -LinkPath (Join-Path $Local 'skills') -Target $skillsTarget
-if ($Prompts) {
-    Set-ResourceLink -Label 'prompts' -LinkPath (Join-Path $Local 'prompts') -Target $promptsTarget
-}
 
 if ($DryRun) {
     Write-Step "dry-run 结束，未做任何改动。真源: $Source，本地: $Local"

@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-pi 的安装与配置模板：全局设置、扩展包、AGENTS.md、可选技能、提示模板，以及 herdr、yazi、lazygit 的配置。
+pi 的安装与配置模板：全局设置、扩展包、AGENTS.md、可选技能，以及 herdr、yazi、lazygit 的配置。
 
 - [安装](#安装)
 - [快速开始](#快速开始)
@@ -17,7 +17,6 @@ pi 的安装与配置模板：全局设置、扩展包、AGENTS.md、可选技�
 ```console
 pi-setup/
 ├── config/     pi 设置、扩展配置、herdr、yazi、lazygit 配置
-├── prompts/    /brief、/audit 和 /challenge 提示模板
 ├── scripts/    资源链接与指令盲评工具
 └── skills/     8 个 skill
 ```
@@ -140,7 +139,6 @@ pi remove npm:pi-observational-memory
 | 可选 | `shellPath` | `~/.pi/agent/settings.json` |
 | 可选 | 全局指令 | `~/.pi/agent/AGENTS.md` |
 | 可选 | 按需加载的技能 | `~/.pi/agent/skills/` |
-| 可选 | `/brief`、`/audit`、`/challenge` 提示模板 | `~/.pi/agent/prompts/` |
 | 可选 | 提示音 | `~/.pi/agent/settings.json` 的 `sounds` |
 | 可选 | herdr、yazi、lazygit 配置，替换 `<your-editor>` | `config/herdr/`、`config/yazi/`、`config/lazygit/` |
 
@@ -148,7 +146,7 @@ pi remove npm:pi-observational-memory
 
 pi 装完是空的：扩展包要自己挑，字段要自己查，Windows 上还要先修 bash、符号链接与换行符。
 
-这份模板把踩过的坑固定成可复制的文件：一份跑通的 `settings.json`、一组配合得上的扩展包、AGENTS.md、技能、提示模板和三套终端工具配置。
+这份模板把踩过的坑固定成可复制的文件：一份跑通的 `settings.json`、一组配合得上的扩展包、AGENTS.md、技能和三套终端工具配置。
 
 抄完就能用，用不上的按节删掉。
 
@@ -157,9 +155,9 @@ pi 装完是空的：扩展包要自己挑，字段要自己查，Windows 上还
 - `settings.json` 逐字段带注释，模型、主题、codemode、压缩、通知全覆盖
 - 11 个扩展包自动安装，表格写清各自干什么，不需要的删一行
 - Windows 三处坑已补齐：bash 查找顺序、git 换行符、真符号链接
-- AGENTS.md、按需加载的技能和用于独立探索、验收的提示模板
+- AGENTS.md 与按需加载的技能
 - herdr、yazi、lazygit 配置随仓库带，键位已绑好
-- Bash 和 PowerShell 脚本链接全局指令、技能和可选的提示模板，不替换整个 `~/.pi/agent/`
+- Bash 和 PowerShell 脚本链接全局指令与技能，不替换整个 `~/.pi/agent/`
 
 ## 用法
 
@@ -180,10 +178,7 @@ pi 装完是空的：扩展包要自己挑，字段要自己查，Windows 上还
 | `/blackhole settings` | 调压缩模式、阈值、记忆开关 |
 | `/context usage` | 看上下文占用 |
 | `/usage` | 看账号用量与 DeepSeek 余额 |
-| `/brief [任务范围]` | 提取任务，交给新会话独立求解（需安装模板） |
-| `/audit [要求和交付物的位置]` | 验收结果，不修改交付物（需安装模板） |
-| `/challenge [方案或结论]` | 全力反驳当前方案（需安装模板） |
-| `bash scripts/link-agent-resources.sh --prompts -n` | 预览指令、技能和提示模板的链接 |
+| `bash scripts/link-agent-resources.sh -n` | 预览指令和技能的链接 |
 
 `pi uninstall` 是 `pi remove` 的别名，`pi update --self` 是 `pi update` 的别名。
 
@@ -403,21 +398,6 @@ cp -r skills/design ~/.pi/agent/skills/
 
 `mineru-ocr` 还需要在 mineru.net 申请 API token。脚本优先读 `MINERU_API_TOKEN`，其次读 `~/.pi/agent/skills/mineru-ocr/token.txt`。
 
-### 提示模板
-
-模板由用户显式调用。把需要的文件放进 `~/.pi/agent/prompts/`，运行 `/reload`。
-
-```bash
-mkdir -p ~/.pi/agent/prompts
-cp -i prompts/*.md ~/.pi/agent/prompts/
-```
-
-- **换个思路**：原始需求清楚时，直接用 `/new` 开新会话，重发原话。需求散在多轮对话里时，先用 `/brief` 提取任务，再用 `/copy` 复制，开新会话粘贴。
-- **独立验收**：在未参与实现的新会话里用 `/audit 原始要求的位置 交付物的位置`。只给复现所需的材料，不带开发者结论。
-- **挑战方案**：定方案前用 `/challenge`，找出最薄弱的假设和最好的替代方案。
-
-模板不会清空对话。`/new` 也不会隔离工作区、项目指令或扩展注入的记忆。
-
 比较两版指令可以用[盲评脚本](scripts/blind.md)。
 
 ### 用链接代替复制（可选）
@@ -428,13 +408,12 @@ cp -i prompts/*.md ~/.pi/agent/prompts/
 |----------|--------------|----------|
 | `~/.pi/agent/AGENTS.md` | `config/AGENTS.md` | 默认 |
 | `~/.pi/agent/skills/` | `skills/` | 默认 |
-| `~/.pi/agent/prompts/` | `prompts/` | Bash 加 `--prompts`，PowerShell 加 `-Prompts` |
 
-脚本链接整个目录，不合并文件。想保留其他本地模板时，按上一节单独复制。已有前两个链接时，重跑下面的命令即可补上 `prompts/`。
+脚本链接整个目录，不合并文件。
 
 ```bash
-bash scripts/link-agent-resources.sh --prompts -n  # 预览
-bash scripts/link-agent-resources.sh --prompts     # 创建链接
+bash scripts/link-agent-resources.sh -n  # 预览
+bash scripts/link-agent-resources.sh     # 创建链接
 ```
 
 本地目录和真源都能换，不限于 pi 和本仓库：
@@ -448,11 +427,11 @@ bash scripts/link-agent-resources.sh \
 Windows 原生 PowerShell：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\link-agent-resources.ps1 -Prompts -DryRun
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\link-agent-resources.ps1 -Prompts
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\link-agent-resources.ps1 -DryRun
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\link-agent-resources.ps1
 ```
 
-自定义真源时，`AGENTS.md` 可放在根目录或 `config/` 下。`skills/` 和可选的 `prompts/` 放在根目录。PowerShell 用 `-Local` 和 `-Source` 指定路径。
+自定义真源时，`AGENTS.md` 可放在根目录或 `config/` 下。`skills/` 放在根目录。PowerShell 用 `-Local` 和 `-Source` 指定路径。
 
 脚本跳过已指向目标的链接，把要替换的实体文件或目录备份到本地目录旁的 `<目录名>.backup-<时间戳>/`。创建链接或更新资源后，在已打开的 pi 会话里运行 `/reload`。
 
@@ -563,14 +542,13 @@ echo 'export MSYS="winsymlinks:nativestrict${MSYS:+,$MSYS}"' >> ~/.bashrc
 | [`config/herdr/`](config/herdr/)、[`config/yazi/`](config/yazi/)、[`config/lazygit/`](config/lazygit/) | 终端工具配置 |
 | [`config/sounds/`](config/sounds/) | 任务完成提示音 |
 | [`skills/`](skills/) | 按任务加载的技能 |
-| [`prompts/`](prompts/) | 交接、验收与挑战模板 |
 | [`scripts/`](scripts/) | 资源链接脚本和[指令盲评工具](scripts/blind.md) |
 
 pi 自身的文档：<https://pi.dev/docs>。
 
 ## 参与贡献
 
-新增指令前，先看真实任务中反复缺少什么。缺知识补资料，缺操作配工具，缺反馈做检查。重复的请求写成模板；需要模型按任务选择的专业判断才写成技能。
+新增指令前，先看真实任务中反复缺少什么。缺知识补资料，缺操作配工具，缺反馈做检查。需要模型按任务选择的专业判断才写成技能。
 
 - 改配置前先在本机跑通，提交时附上 `pi --version` 输出
 - 密钥、token、本机路径不进仓库，一律用占位符
