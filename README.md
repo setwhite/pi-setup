@@ -18,7 +18,7 @@ Install and configuration template for pi: global settings, extension packages, 
 pi-setup/
 ├── config/     pi settings, extension configs, herdr / yazi / lazygit configs
 ├── scripts/    resource linking and blind comparison tools
-└── skills/     8 skills
+└── skills/     4 skills
 ```
 
 ## Install
@@ -380,13 +380,9 @@ Choose by the question at hand. These are not stages of a workflow. Pi advertise
 
 | Question | Skill | Trigger | Purpose |
 |----------|-------|---------|---------|
-| What are we missing? | `discover` | Model | Find unmet needs in real tasks, workarounds and abandoned attempts |
-| Why does this happen? | `diagnose` | Model | Compare working and failing cases to separate causes, triggers and symptoms |
-| How have others solved this? | `research` | Model | Look across domains and trace claims to their sources and limits |
 | Is there another way? | `design` | Model | Design from the goal and identify work to replace, combine or eliminate |
-| Is the gain real? | `experiment` | Model | Design controlled comparisons and assess costs, benefits and generalizability |
-| What could this change break? | `review` | Model | Find reachable defects in code, commits or PRs |
-| How do I make this clear? | `write` | Model | Write or edit docs, READMEs, reports and prompts |
+| What is actually true? | `investigate` | Model | Find out what is true when the answer is uncertain: bugs, review, experiments, benchmarks, comparison and research |
+| How do I make this clear? | `write` | Model | Write or edit docs, READMEs, reports, PR descriptions and prompts |
 | How do I extract a document? | `mineru-ocr` | Model | Convert PDFs, Office documents and images to Markdown with MinerU online |
 
 Copy each directory you want, including its scripts and supporting files. For example, to install only `design`:
