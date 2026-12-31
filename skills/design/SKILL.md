@@ -1,16 +1,17 @@
 ---
 name: design
-description: Design or redesign a system, feature, or workflow. Use for architecture choices, major refactors, and finding a simpler alternative.
+description: Decide what should exist and how it should work. Use for choosing what to build or improve, architecture choices, major refactors, and finding a simpler alternative.
 ---
 
-**If none of this existed today, what would you still need to build?**
+**If none of this existed today, what would you still build?**
 
-- Start from the outcome and real constraints. The current implementation is only one candidate.
-- Remove work before optimizing it. Start with the most expensive step.
+- Follow one real task to the result the person needs.
+- Look for workarounds and effort that people now accept as normal.
+- Group symptoms by cause. Solve the cause that costs people the most.
+- Separate real constraints from inherited ones.
 - Compare different mechanisms, not variations of one idea.
-- If every option shares an assumption, try a design without it.
-- Prototype the riskiest part on a real task when that is cheap.
-- Walk a likely change through each option. Does complexity disappear, or just move to someone else?
+- Test the riskiest assumption first.
+- Walk a likely change through each option. Does complexity disappear, or just move?
 - Count migration and maintenance. Ignore sunk costs.
 
-Recommend one design. Name the deciding trade-off and what would change your mind.
+Say what would change your mind.

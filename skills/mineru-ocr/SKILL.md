@@ -3,7 +3,7 @@ name: mineru-ocr
 description: Convert PDFs, Office documents, or images to Markdown with MinerU's online API. Use for scanned documents, complex layouts, tables, and formulas.
 ---
 
-Get approval before uploading files, submitting URLs, installing `requests` temporarily, or incurring charges.
+Get approval before you submit a file or URL. It goes to a third party.
 
 ```bash
 uv run --no-project --with requests python \
@@ -12,8 +12,9 @@ uv run --no-project --with requests python \
 ```
 
 - Process one file or public URL per run, up to 200 MB and 200 pages.
-- The token comes from `MINERU_API_TOKEN` or `<skill-dir>/token.txt`. Never expose it or signed URLs.
+- MinerU often can't reach sites outside China. Download those files first.
 - `--pages` limits parsing, not access. To share only some pages, extract them locally first.
-- If the submission status is unclear, don't resubmit. Check it with the `task_id` or `batch_id`.
+- The token comes from `MINERU_API_TOKEN` or `<skill-dir>/token.txt`. Never expose it or signed URLs.
+- If a run is interrupted, don't resubmit. Query the printed `task_id` or `batch_id` with the endpoints in the script.
 
 Check that `full.md` contains the requested content, then return its path.
